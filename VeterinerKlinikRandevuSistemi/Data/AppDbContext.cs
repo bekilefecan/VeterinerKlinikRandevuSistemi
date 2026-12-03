@@ -13,6 +13,8 @@ namespace VeterinerKlinikRandevuSistemi.Data
 
         public DbSet<Hayvan> Hayvanlar => Set<Hayvan>();
         public DbSet<AsiKaydi> AsiKayitlari => Set<AsiKaydi>();
+        public DbSet<Klinik> Klinikler => Set<Klinik>();
+        public DbSet<Hizmet> Hizmetler => Set<Hizmet>();
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
