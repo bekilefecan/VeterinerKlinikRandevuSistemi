@@ -1,3 +1,6 @@
+using Microsoft.EntityFrameworkCore;
+using VeterinerKlinikRandevuSistemi.Data;
+
 namespace VeterinerKlinikRandevuSistemi
 {
     public class Program
@@ -8,6 +11,10 @@ namespace VeterinerKlinikRandevuSistemi
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();
+
+            // Veritabanı: SQLite (bağlantı dizesi appsettings.json'da, parola içermez)
+            builder.Services.AddDbContext<AppDbContext>(options =>
+                options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 
             var app = builder.Build();
 
