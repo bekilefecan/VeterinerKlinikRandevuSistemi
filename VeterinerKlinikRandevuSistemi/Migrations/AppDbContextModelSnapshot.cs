@@ -145,6 +145,21 @@ namespace VeterinerKlinikRandevuSistemi.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("UzmanlikVeteriner", b =>
+                {
+                    b.Property<int>("UzmanliklarId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("VeterinerlerId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("UzmanliklarId", "VeterinerlerId");
+
+                    b.HasIndex("VeterinerlerId");
+
+                    b.ToTable("UzmanlikVeteriner");
+                });
+
             modelBuilder.Entity("VeterinerKlinikRandevuSistemi.Models.ApplicationUser", b =>
                 {
                     b.Property<string>("Id")
@@ -335,6 +350,85 @@ namespace VeterinerKlinikRandevuSistemi.Migrations
                     b.ToTable("Klinikler");
                 });
 
+            modelBuilder.Entity("VeterinerKlinikRandevuSistemi.Models.Musaitlik", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<TimeOnly>("BaslangicSaati")
+                        .HasColumnType("TEXT");
+
+                    b.Property<TimeOnly>("BitisSaati")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Gun")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("VeterinerId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VeterinerId");
+
+                    b.ToTable("Musaitlikler");
+                });
+
+            modelBuilder.Entity("VeterinerKlinikRandevuSistemi.Models.Uzmanlik", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Ad")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Uzmanliklar");
+                });
+
+            modelBuilder.Entity("VeterinerKlinikRandevuSistemi.Models.Veteriner", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("KlinikId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("KullaniciId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("KlinikId");
+
+                    b.HasIndex("KullaniciId")
+                        .IsUnique();
+
+                    b.ToTable("Veterinerler");
+                });
+
+            modelBuilder.Entity("VeterinerKlinikRandevuSistemi.Models.VeterinerHizmet", b =>
+                {
+                    b.Property<int>("VeterinerId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("HizmetId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("VeterinerId", "HizmetId");
+
+                    b.HasIndex("HizmetId");
+
+                    b.ToTable("VeterinerHizmetler");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -386,6 +480,21 @@ namespace VeterinerKlinikRandevuSistemi.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("UzmanlikVeteriner", b =>
+                {
+                    b.HasOne("VeterinerKlinikRandevuSistemi.Models.Uzmanlik", null)
+                        .WithMany()
+                        .HasForeignKey("UzmanliklarId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("VeterinerKlinikRandevuSistemi.Models.Veteriner", null)
+                        .WithMany()
+                        .HasForeignKey("VeterinerlerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("VeterinerKlinikRandevuSistemi.Models.AsiKaydi", b =>
                 {
                     b.HasOne("VeterinerKlinikRandevuSistemi.Models.Hayvan", "Hayvan")
@@ -419,6 +528,55 @@ namespace VeterinerKlinikRandevuSistemi.Migrations
                     b.Navigation("Klinik");
                 });
 
+            modelBuilder.Entity("VeterinerKlinikRandevuSistemi.Models.Musaitlik", b =>
+                {
+                    b.HasOne("VeterinerKlinikRandevuSistemi.Models.Veteriner", "Veteriner")
+                        .WithMany("Musaitlikler")
+                        .HasForeignKey("VeterinerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Veteriner");
+                });
+
+            modelBuilder.Entity("VeterinerKlinikRandevuSistemi.Models.Veteriner", b =>
+                {
+                    b.HasOne("VeterinerKlinikRandevuSistemi.Models.Klinik", "Klinik")
+                        .WithMany()
+                        .HasForeignKey("KlinikId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("VeterinerKlinikRandevuSistemi.Models.ApplicationUser", "Kullanici")
+                        .WithMany()
+                        .HasForeignKey("KullaniciId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Klinik");
+
+                    b.Navigation("Kullanici");
+                });
+
+            modelBuilder.Entity("VeterinerKlinikRandevuSistemi.Models.VeterinerHizmet", b =>
+                {
+                    b.HasOne("VeterinerKlinikRandevuSistemi.Models.Hizmet", "Hizmet")
+                        .WithMany()
+                        .HasForeignKey("HizmetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("VeterinerKlinikRandevuSistemi.Models.Veteriner", "Veteriner")
+                        .WithMany("VeterinerHizmetler")
+                        .HasForeignKey("VeterinerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Hizmet");
+
+                    b.Navigation("Veteriner");
+                });
+
             modelBuilder.Entity("VeterinerKlinikRandevuSistemi.Models.ApplicationUser", b =>
                 {
                     b.Navigation("Hayvanlar");
@@ -432,6 +590,13 @@ namespace VeterinerKlinikRandevuSistemi.Migrations
             modelBuilder.Entity("VeterinerKlinikRandevuSistemi.Models.Klinik", b =>
                 {
                     b.Navigation("Hizmetler");
+                });
+
+            modelBuilder.Entity("VeterinerKlinikRandevuSistemi.Models.Veteriner", b =>
+                {
+                    b.Navigation("Musaitlikler");
+
+                    b.Navigation("VeterinerHizmetler");
                 });
 #pragma warning restore 612, 618
         }
