@@ -1,11 +1,13 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinikRandevuSistemi.Data;
+using VeterinerKlinikRandevuSistemi.Models;
 
 namespace VeterinerKlinikRandevuSistemi
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -16,7 +18,32 @@ namespace VeterinerKlinikRandevuSistemi
             builder.Services.AddDbContext<AppDbContext>(options =>
                 options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+            // Kimlik doğrulama: ASP.NET Core Identity + roller
+            builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+                {
+                    // Ödevdeki admin şifresi "sau" olduğu için şifre kuralları gevşetildi
+                    options.Password.RequiredLength = 3;
+                    options.Password.RequireDigit = false;
+                    options.Password.RequireLowercase = false;
+                    options.Password.RequireUppercase = false;
+                    options.Password.RequireNonAlphanumeric = false;
+                    options.User.RequireUniqueEmail = true;
+                })
+                .AddEntityFrameworkStores<AppDbContext>()
+                .AddDefaultTokenProviders();
+
+            // Giriş yapılmamışsa / yetki yoksa yönlendirilecek sayfalar
+            builder.Services.ConfigureApplicationCookie(options =>
+            {
+                options.LoginPath = "/Hesap/Giris";
+                options.LogoutPath = "/Hesap/Cikis";
+                options.AccessDeniedPath = "/Hesap/ErisimEngellendi";
+            });
+
             var app = builder.Build();
+
+            // Migration'ları uygula, rolleri ve admin hesabını oluştur
+            await BaslangicVerisi.OlusturAsync(app.Services);
 
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
@@ -29,6 +56,7 @@ namespace VeterinerKlinikRandevuSistemi
             app.UseHttpsRedirection();
             app.UseRouting();
 
+            app.UseAuthentication(); // Önce kimlik, sonra yetki
             app.UseAuthorization();
 
             app.MapStaticAssets();
@@ -37,7 +65,7 @@ namespace VeterinerKlinikRandevuSistemi
                 pattern: "{controller=Home}/{action=Index}/{id?}")
                 .WithStaticAssets();
 
-            app.Run();
+            await app.RunAsync();
         }
     }
 }
