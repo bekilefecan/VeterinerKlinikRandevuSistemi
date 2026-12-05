@@ -1,0 +1,33 @@
+@model Klinik
+@{ ViewData["Title"] = Model.Id == 0 ? "Klinik ekle" : "Kliniği düzenle"; }
+<h1>@ViewData["Title"]</h1>
+<form method="post" asp-action="@(Model.Id == 0 ? "Ekle" : "Duzenle")" asp-route-id="@(Model.Id == 0 ? (int?)null : Model.Id)" class="col-md-6">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="Ad" class="form-label">Klinik adı</label>
+        <input asp-for="Ad" class="form-control" maxlength="100" required />
+        <span asp-validation-for="Ad" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="AcilisSaati" class="form-label"></label>
+        <input asp-for="AcilisSaati" asp-format="{0:HH:mm}" type="time" class="form-control" required />
+        <span asp-validation-for="AcilisSaati" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="KapanisSaati" class="form-label"></label>
+        <input asp-for="KapanisSaati" asp-format="{0:HH:mm}" type="time" class="form-control" required />
+        <span asp-validation-for="KapanisSaati" class="text-danger"></span>
+    </div>
+    <button class="btn btn-primary" type="submit">Kaydet</button>
+    <a class="btn btn-link" asp-action="Index">Vazgeç</a>
+</form>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        $.validator.addMethod("kapanissonra", function (value) {
+            const acilis = document.getElementById("AcilisSaati").value;
+            return !value || !acilis || value > acilis;
+        }, "Kapanış saati açılış saatinden sonra olmalıdır.");
+        $(function () { $("#KapanisSaati").rules("add", { kapanissonra: true }); });
+    </script>
+}

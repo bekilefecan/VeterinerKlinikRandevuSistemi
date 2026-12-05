@@ -10,10 +10,12 @@ public class Klinik : IValidatableObject
     [StringLength(100, ErrorMessage = "Klinik adı en fazla 100 karakter olabilir.")]
     public string Ad { get; set; } = string.Empty;
 
+    [Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired]
     [DataType(DataType.Time)]
     [Display(Name = "Açılış saati")]
     public TimeOnly AcilisSaati { get; set; }
 
+    [Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired]
     [DataType(DataType.Time)]
     [Display(Name = "Kapanış saati")]
     public TimeOnly KapanisSaati { get; set; }
