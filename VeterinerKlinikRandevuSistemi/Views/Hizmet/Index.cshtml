@@ -1,0 +1,34 @@
+@model IEnumerable<Hizmet>
+@{ ViewData["Title"] = "Hizmetler"; }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Hizmetler</h1>
+    <a class="btn btn-primary" asp-action="Ekle">Hizmet ekle</a>
+</div>
+@if (!Model.Any())
+{
+    <p>Henüz hizmet kaydı yok.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th>Klinik</th><th>Hizmet</th><th>Süre (dk)</th><th>Ücret (TL)</th><th>İşlemler</th></tr></thead>
+            <tbody>
+            @foreach (var hizmet in Model)
+            {
+                <tr>
+                    <td>@hizmet.Klinik?.Ad</td>
+                    <td>@hizmet.Ad</td>
+                    <td>@hizmet.SureDakika</td>
+                    <td>@hizmet.Ucret</td>
+                    <td>
+                        <a asp-action="Duzenle" asp-route-id="@hizmet.Id">Düzenle</a>
+                        <a class="ms-3 text-danger" asp-action="Sil" asp-route-id="@hizmet.Id">Sil</a>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
