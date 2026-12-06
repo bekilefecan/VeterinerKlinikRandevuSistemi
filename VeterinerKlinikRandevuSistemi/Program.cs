@@ -59,6 +59,7 @@ namespace VeterinerKlinikRandevuSistemi
             app.UseAuthentication(); // Önce kimlik, sonra yetki
             app.UseAuthorization();
 
+            app.UseStaticFiles(); // Çalışma anında yüklenen hayvan fotoğrafları için
             app.MapStaticAssets();
             app.MapControllerRoute(
                 name: "default",

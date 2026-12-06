@@ -1,0 +1,51 @@
+@model Hayvan
+@{ ViewData["Title"] = Model.Ad; }
+
+<div class="row">
+    <div class="col-md-4 mb-3">
+        @if (!string.IsNullOrEmpty(Model.FotografYolu))
+        {
+            <img src="@Model.FotografYolu" class="img-fluid rounded shadow-sm" alt="@Model.Ad" />
+        }
+        else
+        {
+            <div class="bg-light border rounded d-flex align-items-center justify-content-center text-muted" style="height:200px">Fotoğraf yok</div>
+        }
+    </div>
+    <div class="col-md-8">
+        <h1>@Model.Ad</h1>
+        <dl class="row">
+            <dt class="col-sm-3">Tür</dt><dd class="col-sm-9">@Model.Tur</dd>
+            <dt class="col-sm-3">Irk</dt><dd class="col-sm-9">@(string.IsNullOrEmpty(Model.Irk) ? "-" : Model.Irk)</dd>
+            <dt class="col-sm-3">Doğum tarihi</dt><dd class="col-sm-9">@Model.DogumTarihi.ToString("dd.MM.yyyy")</dd>
+            <dt class="col-sm-3">Kilo</dt><dd class="col-sm-9">@Model.Kilo.ToString("0.##") kg</dd>
+        </dl>
+        <a class="btn btn-outline-primary" asp-action="Duzenle" asp-route-id="@Model.Id">Düzenle</a>
+        <a class="btn btn-outline-danger" asp-action="Sil" asp-route-id="@Model.Id">Sil</a>
+        <a class="btn btn-link" asp-action="Index">Listeye dön</a>
+    </div>
+</div>
+
+<h2 class="h4 mt-4">Aşı kayıtları</h2>
+@if (!Model.AsiKayitlari.Any())
+{
+    <p class="text-muted">Bu hayvan için henüz aşı kaydı yok.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th>Aşı</th><th>Yapıldığı tarih</th><th>Sonraki doz</th></tr></thead>
+            <tbody>
+            @foreach (var asi in Model.AsiKayitlari.OrderByDescending(a => a.YapilmaTarihi))
+            {
+                <tr>
+                    <td>@asi.AsiAdi</td>
+                    <td>@asi.YapilmaTarihi.ToString("dd.MM.yyyy")</td>
+                    <td>@(asi.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
