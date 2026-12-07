@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinikRandevuSistemi.Data;
 using VeterinerKlinikRandevuSistemi.Models;
+using VeterinerKlinikRandevuSistemi.Services;
 
 namespace VeterinerKlinikRandevuSistemi
 {
@@ -33,6 +34,9 @@ namespace VeterinerKlinikRandevuSistemi
                 .AddDefaultTokenProviders();
 
             // Giriş yapılmamışsa / yetki yoksa yönlendirilecek sayfalar
+            // İş kuralları servis katmanında (MVC, API ve MCP aynı servisleri kullanacak)
+            builder.Services.AddScoped<IAsiService, AsiService>();
+
             builder.Services.ConfigureApplicationCookie(options =>
             {
                 options.LoginPath = "/Hesap/Giris";

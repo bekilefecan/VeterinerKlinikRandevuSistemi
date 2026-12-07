@@ -1,0 +1,51 @@
+@model AsiViewModel
+@{
+    var duzenleme = Model.Id != 0;
+    ViewData["Title"] = duzenleme ? "Aşı Kaydını Düzenle" : "Aşı Kaydı Ekle";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5">
+        <h1 class="h3 mb-1">@ViewData["Title"]</h1>
+        <p class="text-muted">@Model.HayvanAdi</p>
+
+        @* Ekleme adresi /Asi/Ekle?hayvanId=5, düzenleme adresi /Asi/Duzenle/12 *@
+        <form method="post" novalidate asp-controller="Asi" asp-action="@(duzenleme ? "Duzenle" : "Ekle")"
+              asp-route-id="@(duzenleme ? Model.Id : null)" asp-route-hayvanId="@(duzenleme ? null : Model.HayvanId)">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <div class="mb-3">
+                <label asp-for="AsiAdi" class="form-label"></label>
+                <input asp-for="AsiAdi" class="form-control" list="asiOnerileri" />
+                <datalist id="asiOnerileri">
+                    <option value="Kuduz"></option>
+                    <option value="Karma"></option>
+                    <option value="Lösemi"></option>
+                    <option value="İç parazit"></option>
+                    <option value="Dış parazit"></option>
+                </datalist>
+                <span asp-validation-for="AsiAdi" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="YapilmaTarihi" class="form-label"></label>
+                <input asp-for="YapilmaTarihi" type="date" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                <span asp-validation-for="YapilmaTarihi" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="SonrakiDozTarihi" class="form-label"></label>
+                <input asp-for="SonrakiDozTarihi" type="date" class="form-control" />
+                <div class="form-text">Tekrarı olmayan aşılarda boş bırakabilirsiniz.</div>
+                <span asp-validation-for="SonrakiDozTarihi" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a class="btn btn-link" asp-controller="Hayvan" asp-action="Detay" asp-route-id="@Model.HayvanId">Vazgeç</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
