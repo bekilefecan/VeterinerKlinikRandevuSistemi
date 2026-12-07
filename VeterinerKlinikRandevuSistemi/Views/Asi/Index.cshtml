@@ -1,0 +1,46 @@
+@using VeterinerKlinikRandevuSistemi.Services
+@model List<BekleyenDoz>
+@{ ViewData["Title"] = "Aşı Takvimi"; }
+
+<h1>Aşı Takvimi</h1>
+<p class="text-muted">Hayvanlarınızın bekleyen aşı dozları. En acil olan en üstte.</p>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        Bekleyen bir doz yok. Aşı kaydı eklemek için <a asp-controller="Hayvan" asp-action="Index">hayvanlarınıza</a> gidin.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th>Hayvan</th><th>Aşı</th><th>Son doz</th><th>Sonraki doz</th><th>Durum</th></tr></thead>
+            <tbody>
+            @foreach (var doz in Model)
+            {
+                <tr>
+                    <td><a asp-controller="Hayvan" asp-action="Detay" asp-route-id="@doz.HayvanId">@doz.HayvanAdi</a></td>
+                    <td>@doz.AsiAdi</td>
+                    <td>@doz.SonDozTarihi.ToString("dd.MM.yyyy")</td>
+                    <td>@doz.SonrakiDozTarihi.ToString("dd.MM.yyyy")</td>
+                    <td>
+                        @switch (doz.Durum)
+                        {
+                            case AsiDurumu.Gecikmis:
+                                <span class="badge text-bg-danger">@(-doz.KalanGun) gün gecikti</span>
+                                break;
+                            case AsiDurumu.Yaklasan:
+                                <span class="badge text-bg-warning">@(doz.KalanGun == 0 ? "Bugün" : doz.KalanGun + " gün kaldı")</span>
+                                break;
+                            default:
+                                <span class="badge text-bg-secondary">Planlı</span>
+                                break;
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

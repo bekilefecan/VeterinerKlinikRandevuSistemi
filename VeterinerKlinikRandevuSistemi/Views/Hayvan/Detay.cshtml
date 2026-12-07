@@ -26,7 +26,10 @@
     </div>
 </div>
 
-<h2 class="h4 mt-4">Aşı kayıtları</h2>
+<div class="d-flex justify-content-between align-items-center mt-4 mb-2">
+    <h2 class="h4 mb-0">Aşı kayıtları</h2>
+    <a class="btn btn-primary btn-sm" asp-controller="Asi" asp-action="Ekle" asp-route-hayvanId="@Model.Id">Aşı ekle</a>
+</div>
 @if (!Model.AsiKayitlari.Any())
 {
     <p class="text-muted">Bu hayvan için henüz aşı kaydı yok.</p>
@@ -35,7 +38,7 @@ else
 {
     <div class="table-responsive">
         <table class="table align-middle">
-            <thead><tr><th>Aşı</th><th>Yapıldığı tarih</th><th>Sonraki doz</th></tr></thead>
+            <thead><tr><th>Aşı</th><th>Yapıldığı tarih</th><th>Sonraki doz</th><th>İşlemler</th></tr></thead>
             <tbody>
             @foreach (var asi in Model.AsiKayitlari.OrderByDescending(a => a.YapilmaTarihi))
             {
@@ -43,6 +46,10 @@ else
                     <td>@asi.AsiAdi</td>
                     <td>@asi.YapilmaTarihi.ToString("dd.MM.yyyy")</td>
                     <td>@(asi.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
+                    <td>
+                        <a asp-controller="Asi" asp-action="Duzenle" asp-route-id="@asi.Id">Düzenle</a>
+                        <a class="ms-3 text-danger" asp-controller="Asi" asp-action="Sil" asp-route-id="@asi.Id">Sil</a>
+                    </td>
                 </tr>
             }
             </tbody>
