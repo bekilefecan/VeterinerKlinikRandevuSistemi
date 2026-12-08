@@ -1,8 +1,56 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Ana Sayfa";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<section class="hero rounded-3 p-4 p-md-5 mb-4 text-white">
+    <h1 class="display-5 fw-bold">Evcil dostunuzun sağlığı emin ellerde</h1>
+    <p class="lead mb-4">
+        Randevu alın, aşı takvimini takip edin, muayene geçmişine tek yerden ulaşın.
+    </p>
+
+    @if (User.IsInRole("Admin"))
+    {
+        <a class="btn btn-light btn-lg me-2" asp-controller="Klinik" asp-action="Index">Klinikleri yönet</a>
+        <a class="btn btn-outline-light btn-lg" asp-controller="Hizmet" asp-action="Index">Hizmetleri yönet</a>
+    }
+    else if (User.IsInRole("Uye"))
+    {
+        <a class="btn btn-light btn-lg me-2" asp-controller="Hayvan" asp-action="Index">Hayvanlarım</a>
+        <a class="btn btn-outline-light btn-lg" asp-controller="Asi" asp-action="Index">Aşı Takvimi</a>
+    }
+    else if (User.Identity?.IsAuthenticated != true)
+    {
+        <a class="btn btn-light btn-lg me-2" asp-controller="Hesap" asp-action="Kayit">Üye Ol</a>
+        <a class="btn btn-outline-light btn-lg" asp-controller="Hesap" asp-action="Giris">Giriş Yap</a>
+    }
+</section>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm ozellik-kart">
+            <div class="card-body">
+                <div class="ozellik-ikon" aria-hidden="true">📅</div>
+                <h2 class="h5 card-title">Kolay randevu</h2>
+                <p class="card-text text-muted">Hayvanınızı, hizmeti ve hekimi seçin; uygun saatler size gösterilsin.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm ozellik-kart">
+            <div class="card-body">
+                <div class="ozellik-ikon" aria-hidden="true">💉</div>
+                <h2 class="h5 card-title">Aşı takibi</h2>
+                <p class="card-text text-muted">Yapılan aşıları kaydedin, sıradaki dozu kaçırmayın.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm ozellik-kart">
+            <div class="card-body">
+                <div class="ozellik-ikon" aria-hidden="true">🩺</div>
+                <h2 class="h5 card-title">Muayene geçmişi</h2>
+                <p class="card-text text-muted">Hekimin muayene notları hayvanınızın kaydında saklanır.</p>
+            </div>
+        </div>
+    </div>
 </div>

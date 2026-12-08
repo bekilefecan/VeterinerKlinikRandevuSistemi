@@ -1,5 +1,20 @@
+/* Veteriner Kliniği - genel stiller.
+   Bootstrap 5 üzerine küçük eklemeler; renkler tek yerden (değişkenlerle) değişir. */
+
+:root {
+  --vet-ana: #0f766e;        /* teal: ana renk */
+  --vet-ana-koyu: #115e59;
+  --vet-ana-acik: #14b8a6;
+  --bs-primary: var(--vet-ana);
+  --bs-primary-rgb: 15, 118, 110;
+  --bs-link-color: var(--vet-ana);
+  --bs-link-color-rgb: 15, 118, 110;
+  --bs-link-hover-color: var(--vet-ana-koyu);
+  --bs-link-hover-color-rgb: 17, 94, 89;
+}
+
 html {
-  font-size: 14px;
+  font-size: 15px;
 }
 
 @media (min-width: 768px) {
@@ -8,24 +23,88 @@ html {
   }
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
-}
-
 body {
-  margin-bottom: 60px;
+  background-color: #f6f8f8;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+/* Bootstrap'in .btn-primary rengi CSS değişkeniyle değişmez, bu yüzden elle tanımlanır */
+.btn-primary {
+  --bs-btn-bg: var(--vet-ana);
+  --bs-btn-border-color: var(--vet-ana);
+  --bs-btn-hover-bg: var(--vet-ana-koyu);
+  --bs-btn-hover-border-color: var(--vet-ana-koyu);
+  --bs-btn-active-bg: var(--vet-ana-koyu);
+  --bs-btn-active-border-color: var(--vet-ana-koyu);
+  --bs-btn-disabled-bg: var(--vet-ana);
+  --bs-btn-disabled-border-color: var(--vet-ana);
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+.btn-outline-primary {
+  --bs-btn-color: var(--vet-ana);
+  --bs-btn-border-color: var(--vet-ana);
+  --bs-btn-hover-bg: var(--vet-ana);
+  --bs-btn-hover-border-color: var(--vet-ana);
+  --bs-btn-active-bg: var(--vet-ana);
+  --bs-btn-active-border-color: var(--vet-ana);
+}
+
+.bg-primary {
+  background-color: var(--vet-ana) !important;
+}
+
+.text-bg-primary {
+  background-color: var(--vet-ana) !important;
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus, .form-select:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem var(--vet-ana-acik);
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: var(--vet-ana-acik);
+}
+
+/* Menüde bulunulan sayfa */
+.navbar .nav-link.active {
+  font-weight: 600;
+  border-bottom: 2px solid rgba(255, 255, 255, .85);
+}
+
+/* Ana sayfa karşılama alanı */
+.hero {
+  background: linear-gradient(135deg, var(--vet-ana-koyu) 0%, var(--vet-ana) 55%, var(--vet-ana-acik) 100%);
+}
+
+.ozellik-kart {
+  border: 0;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.ozellik-kart:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .12) !important;
+}
+
+.ozellik-ikon {
+  font-size: 2rem;
+  margin-bottom: .5rem;
+}
+
+/* Kartlar ve tablolar */
+.card {
+  border-radius: .6rem;
+}
+
+.table > thead {
+  background-color: #eef3f3;
+}
+
+/* Doğrulama hata mesajları */
+.field-validation-error {
+  display: block;
+  margin-top: .15rem;
+}
+
+input.input-validation-error, select.input-validation-error {
+  border-color: var(--bs-danger);
 }

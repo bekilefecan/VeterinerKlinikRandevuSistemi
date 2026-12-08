@@ -2,27 +2,31 @@
 @inject SignInManager<ApplicationUser> SignInManager
 @inject UserManager<ApplicationUser> UserManager
 
-@* Navbar'ın sağ tarafı: giriş yapılmışsa ad + çıkış, yapılmamışsa giriş / üye ol *@
-<ul class="navbar-nav">
+@* Navbar'ın sağ tarafı: giriş yapılmışsa ad + rol + çıkış, yapılmamışsa giriş / üye ol *@
+<ul class="navbar-nav align-items-lg-center">
     @if (SignInManager.IsSignedIn(User))
     {
         var kullanici = await UserManager.GetUserAsync(User);
+        var rol = User.IsInRole("Admin") ? "Admin" : User.IsInRole("Veteriner") ? "Veteriner" : "Üye";
         <li class="nav-item">
-            <span class="nav-link text-dark">Merhaba, @(kullanici?.Ad ?? User.Identity?.Name)</span>
+            <span class="navbar-text me-lg-2">
+                Merhaba, @(kullanici?.Ad ?? User.Identity?.Name)
+                <span class="badge text-bg-light ms-1">@rol</span>
+            </span>
         </li>
         <li class="nav-item">
             <form asp-controller="Hesap" asp-action="Cikis" method="post" class="d-inline">
-                <button type="submit" class="nav-link btn btn-link text-dark">Çıkış</button>
+                <button type="submit" class="btn btn-outline-light btn-sm">Çıkış</button>
             </form>
         </li>
     }
     else
     {
         <li class="nav-item">
-            <a class="nav-link text-dark" asp-controller="Hesap" asp-action="Giris">Giriş Yap</a>
+            <a class="nav-link" asp-controller="Hesap" asp-action="Giris">Giriş Yap</a>
         </li>
-        <li class="nav-item">
-            <a class="nav-link text-dark" asp-controller="Hesap" asp-action="Kayit">Üye Ol</a>
+        <li class="nav-item ms-lg-2">
+            <a class="btn btn-light btn-sm" asp-controller="Hesap" asp-action="Kayit">Üye Ol</a>
         </li>
     }
 </ul>
