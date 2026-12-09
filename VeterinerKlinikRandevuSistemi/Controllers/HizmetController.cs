@@ -60,6 +60,12 @@ public class HizmetController(AppDbContext db) : Controller
             return await Form(hizmet);
         }
 
+        if (await db.VeterinerHizmetler.AnyAsync(vh => vh.HizmetId == hizmet.Id && vh.Veteriner!.KlinikId != hizmet.KlinikId))
+        {
+            ModelState.AddModelError(nameof(hizmet.KlinikId), "Kliniği değiştirmeden önce hizmetin veteriner atamalarını kaldırın.");
+            return await Form(hizmet);
+        }
+
         if (hizmet.Id == 0)
             db.Hizmetler.Add(hizmet);
 

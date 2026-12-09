@@ -1,0 +1,57 @@
+@model Veteriner
+@using System.Globalization
+@{
+    ViewData["Title"] = "Veteriner profili";
+    var tr = CultureInfo.GetCultureInfo("tr-TR");
+    var gunler = Enum.GetValues<DayOfWeek>().OrderBy(g => ((int)g + 6) % 7);
+    var acilis = Model.Klinik!.AcilisSaati.ToString("HH:mm");
+    var kapanis = Model.Klinik.KapanisSaati.ToString("HH:mm");
+}
+<h1>@Model.Kullanici?.Ad @Model.Kullanici?.Soyad</h1>
+<p>@Model.Klinik.Ad (@acilis – @kapanis)</p>
+<dl>
+    <dt>Uzmanlıklar</dt><dd>@string.Join(", ", Model.Uzmanliklar.Select(u => u.Ad).Order())</dd>
+    <dt>Hizmetler</dt><dd>@string.Join(", ", Model.VeterinerHizmetler.Select(h => h.Hizmet!.Ad).Order())</dd>
+</dl>
+<a asp-action="Duzenle" asp-route-id="@Model.Id">Profili düzenle</a>
+<h2 class="h4 mt-4">Haftalık müsaitlik</h2>
+@if (!Model.Musaitlikler.Any())
+{
+    <p>Müsaitlik saati tanımlanmamış.</p>
+}
+@foreach (var m in Model.Musaitlikler.OrderBy(m => ((int)m.Gun + 6) % 7).ThenBy(m => m.BaslangicSaati))
+{
+    <form asp-action="SaatSil" asp-route-id="@Model.Id" method="post" class="mb-2">
+        <input type="hidden" name="saatId" value="@m.Id" />
+        @tr.DateTimeFormat.GetDayName(m.Gun) @m.BaslangicSaati.ToString("HH:mm") – @m.BitisSaati.ToString("HH:mm")
+        <button type="submit" class="btn btn-sm btn-outline-danger ms-2">Kaldır</button>
+    </form>
+}
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<form asp-action="SaatEkle" asp-route-id="@Model.Id" method="post" class="row g-2 align-items-end">
+    <div class="col-sm-auto"><label class="form-label" for="Gun">Gün</label>
+        <select class="form-select" id="Gun" name="Gun" required>
+            @foreach (var g in gunler)
+            {
+                <option value="@((int)g)">@tr.DateTimeFormat.GetDayName(g)</option>
+            }
+        </select></div>
+    <div class="col-sm-auto"><label class="form-label" for="baslangic">Başlangıç</label>
+        <input class="form-control" id="baslangic" name="BaslangicSaati" type="time" min="@acilis" max="@kapanis" required /></div>
+    <div class="col-sm-auto"><label class="form-label" for="bitis">Bitiş</label>
+        <input class="form-control" id="bitis" name="BitisSaati" type="time" min="@acilis" max="@kapanis" required /></div>
+    <div class="col-sm-auto"><button class="btn btn-primary">Saat ekle</button></div>
+</form>
+<a asp-action="Index" class="d-inline-block mt-4">Veteriner listesi</a>
+@section Scripts {
+    <script>
+        const baslangic = document.getElementById("baslangic");
+        const bitis = document.getElementById("bitis");
+        function saatleriKontrolEt() {
+            bitis.setCustomValidity(bitis.value && baslangic.value && bitis.value <= baslangic.value
+                ? "Bitiş saati başlangıçtan sonra olmalıdır." : "");
+        }
+        baslangic.addEventListener("input", saatleriKontrolEt);
+        bitis.addEventListener("input", saatleriKontrolEt);
+    </script>
+}

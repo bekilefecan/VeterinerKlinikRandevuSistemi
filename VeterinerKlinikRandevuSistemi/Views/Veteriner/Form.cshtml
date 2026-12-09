@@ -1,0 +1,70 @@
+@model VeterinerForm
+@{ ViewData["Title"] = Model.Id == 0 ? "Veteriner ekle" : "Veterineri düzenle"; }
+<h1>@ViewData["Title"]</h1>
+@if (Model.Klinikler.Count == 0)
+{
+    <p>Önce veterinerin çalışacağı kliniği ekleyin.</p>
+    <a asp-controller="Klinik" asp-action="Ekle">Klinik ekle</a>
+}
+else if (Model.Hesaplar.Count == 0)
+{
+    <p>Atanabilecek hesap yok. Veterinerin önce kendi hesabını oluşturması gerekiyor.</p>
+}
+else
+{
+    <form asp-action="@(Model.Id == 0 ? "Ekle" : "Duzenle")" asp-route-id="@(Model.Id == 0 ? (int?)null : Model.Id)" method="post" class="col-lg-7">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="mb-3">
+            <label asp-for="KullaniciId" class="form-label">Kullanıcı hesabı</label>
+            @if (Model.Id == 0)
+            {
+                <select asp-for="KullaniciId" asp-items="Model.Hesaplar" class="form-select" required><option value="">Hesap seçin</option></select>
+                <small>Seçilen hesaba veteriner rolü verilir.</small>
+            }
+            else
+            {
+                <input asp-for="KullaniciId" type="hidden" />
+                <p>@Model.Hesaplar.FirstOrDefault(h => h.Value == Model.KullaniciId)?.Text</p>
+            }
+            <span asp-validation-for="KullaniciId" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="KlinikId" class="form-label">Klinik</label>
+            <select asp-for="KlinikId" asp-items="Model.Klinikler" class="form-select" required><option value="">Klinik seçin</option></select>
+            <span asp-validation-for="KlinikId" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Uzmanliklar" class="form-label">Uzmanlıklar (virgülle ayırın)</label>
+            <input asp-for="Uzmanliklar" class="form-control" placeholder="Cerrahi, dermatoloji" />
+            <span asp-validation-for="Uzmanliklar" class="text-danger"></span>
+        </div>
+        <fieldset class="mb-3"><legend class="fs-6">Verebildiği hizmetler</legend>
+            @foreach (var h in Model.Hizmetler)
+            {
+                <label class="form-check" data-klinik="@(h.Group!.Name)">
+                    <input type="checkbox" name="HizmetIdleri" value="@h.Value" checked="@Model.HizmetIdleri.Contains(int.Parse(h.Value))" class="form-check-input" />
+                    @h.Text
+                </label>
+            }
+            <span asp-validation-for="HizmetIdleri" class="text-danger"></span>
+        </fieldset>
+        <button class="btn btn-primary" type="submit">Kaydet</button>
+        <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+    </form>
+}
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const klinik = document.getElementById("KlinikId");
+        function hizmetleriGoster() {
+            document.querySelectorAll("[data-klinik]").forEach(label => {
+                label.hidden = label.dataset.klinik !== klinik.value;
+                label.querySelector("input").disabled = label.hidden;
+            });
+        }
+        if (klinik) {
+            klinik.addEventListener("change", hizmetleriGoster);
+            hizmetleriGoster();
+        }
+    </script>
+}
