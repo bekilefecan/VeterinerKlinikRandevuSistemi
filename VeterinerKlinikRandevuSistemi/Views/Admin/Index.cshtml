@@ -1,0 +1,102 @@
+@model AdminOzetViewModel
+@{ ViewData["Title"] = "Yönetim Paneli"; }
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="mb-0">Yönetim Paneli</h1>
+    <a class="btn btn-primary" asp-action="Kullanicilar">Kullanıcıları yönet</a>
+</div>
+
+<h2 class="h5 text-muted mb-3">Kullanıcılar</h2>
+<div class="row row-cols-2 row-cols-md-4 g-3 mb-4">
+    <div class="col">
+        <a class="text-decoration-none" asp-action="Kullanicilar" asp-route-rol="Uye">
+            <div class="card shadow-sm h-100"><div class="card-body">
+                <div class="text-muted small">Üye (hayvan sahibi)</div>
+                <div class="fs-2 fw-semibold text-body">@Model.UyeSayisi</div>
+            </div></div>
+        </a>
+    </div>
+    <div class="col">
+        <a class="text-decoration-none" asp-action="Kullanicilar" asp-route-rol="Veteriner">
+            <div class="card shadow-sm h-100"><div class="card-body">
+                <div class="text-muted small">Veteriner</div>
+                <div class="fs-2 fw-semibold text-body">@Model.VeterinerSayisi</div>
+            </div></div>
+        </a>
+    </div>
+    <div class="col">
+        <a class="text-decoration-none" asp-action="Kullanicilar" asp-route-rol="Admin">
+            <div class="card shadow-sm h-100"><div class="card-body">
+                <div class="text-muted small">Admin</div>
+                <div class="fs-2 fw-semibold text-body">@Model.AdminSayisi</div>
+            </div></div>
+        </a>
+    </div>
+    <div class="col">
+        <div class="card shadow-sm h-100"><div class="card-body">
+            <div class="text-muted small">Kilitli hesap</div>
+            <div class="fs-2 fw-semibold @(Model.KilitliHesapSayisi > 0 ? "text-danger" : "")">@Model.KilitliHesapSayisi</div>
+        </div></div>
+    </div>
+</div>
+
+<h2 class="h5 text-muted mb-3">Klinik verileri</h2>
+<div class="row row-cols-2 row-cols-md-4 g-3 mb-4">
+    <div class="col">
+        <a class="text-decoration-none" asp-controller="Klinik" asp-action="Index">
+            <div class="card shadow-sm h-100"><div class="card-body">
+                <div class="text-muted small">Klinik</div>
+                <div class="fs-2 fw-semibold text-body">@Model.KlinikSayisi</div>
+            </div></div>
+        </a>
+    </div>
+    <div class="col">
+        <a class="text-decoration-none" asp-controller="Hizmet" asp-action="Index">
+            <div class="card shadow-sm h-100"><div class="card-body">
+                <div class="text-muted small">Hizmet</div>
+                <div class="fs-2 fw-semibold text-body">@Model.HizmetSayisi</div>
+            </div></div>
+        </a>
+    </div>
+    <div class="col">
+        <div class="card shadow-sm h-100"><div class="card-body">
+            <div class="text-muted small">Kayıtlı hayvan</div>
+            <div class="fs-2 fw-semibold">@Model.HayvanSayisi</div>
+        </div></div>
+    </div>
+    <div class="col">
+        <div class="card shadow-sm h-100"><div class="card-body">
+            <div class="text-muted small">Aşı kaydı</div>
+            <div class="fs-2 fw-semibold">@Model.AsiKaydiSayisi</div>
+        </div></div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 card-title">Türlere göre hayvanlar</h2>
+                @if (!Model.TurDagilimi.Any())
+                {
+                    <p class="text-muted mb-0">Henüz kayıtlı hayvan yok.</p>
+                }
+                else
+                {
+                    var enCok = Model.TurDagilimi.Max(t => t.Sayi);
+                    foreach (var t in Model.TurDagilimi)
+                    {
+                        var yuzde = (int)Math.Round(100.0 * t.Sayi / enCok);
+                        <div class="d-flex align-items-center mb-2">
+                            <div style="width:90px" class="small">@t.Tur</div>
+                            <div class="progress flex-grow-1" role="progressbar" aria-label="@t.Tur" aria-valuenow="@t.Sayi" aria-valuemin="0" aria-valuemax="@enCok" style="height:1.1rem">
+                                <div class="progress-bar" style="width:@yuzde%"></div>
+                            </div>
+                            <div style="width:40px" class="small text-end">@t.Sayi</div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>

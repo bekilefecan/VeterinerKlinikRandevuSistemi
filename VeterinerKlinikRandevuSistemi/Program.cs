@@ -33,6 +33,11 @@ namespace VeterinerKlinikRandevuSistemi
                 .AddEntityFrameworkStores<AppDbContext>()
                 .AddDefaultTokenProviders();
 
+            // Admin bir hesabı kilitlediğinde / yetkisini aldığında açık oturum en geç 1 dakikada düşsün
+            // (varsayılan 30 dakika)
+            builder.Services.Configure<SecurityStampValidatorOptions>(options =>
+                options.ValidationInterval = TimeSpan.FromMinutes(1));
+
             // Giriş yapılmamışsa / yetki yoksa yönlendirilecek sayfalar
             // İş kuralları servis katmanında (MVC, API ve MCP aynı servisleri kullanacak)
             builder.Services.AddScoped<IAsiService, AsiService>();

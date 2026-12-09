@@ -34,6 +34,9 @@
                         @if (User.IsInRole("Admin"))
                         {
                             <li class="nav-item">
+                                <a class="nav-link @Aktif("Admin")" asp-controller="Admin" asp-action="Index">Yönetim Paneli</a>
+                            </li>
+                            <li class="nav-item">
                                 <a class="nav-link @Aktif("Klinik")" asp-controller="Klinik" asp-action="Index">Klinikler</a>
                             </li>
                             <li class="nav-item">
@@ -62,6 +65,13 @@
             {
                 <div class="alert alert-success alert-dismissible fade show" role="alert">
                     @mesaj
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                </div>
+            }
+            @if (TempData["Hata"] is string hata)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    @hata
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
                 </div>
             }

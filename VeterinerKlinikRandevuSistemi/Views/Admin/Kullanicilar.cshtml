@@ -1,0 +1,106 @@
+@model KullaniciListesiViewModel
+@{
+    ViewData["Title"] = "Kullanıcılar";
+    // İşlemden sonra aynı arama/süzgeçle bu sayfaya dönmek için
+    var donus = Context.Request.Path + Context.Request.QueryString;
+    string RolAdi(string rol) => rol == "Uye" ? "Üye" : rol;
+    string RolRengi(string rol) => rol switch
+    {
+        "Admin" => "text-bg-danger",
+        "Veteriner" => "text-bg-info",
+        _ => "text-bg-secondary"
+    };
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0">Kullanıcılar</h1>
+    <a class="btn btn-link" asp-action="Index">Yönetim paneline dön</a>
+</div>
+
+<form method="get" asp-action="Kullanicilar" class="row g-2 mb-3">
+    <div class="col-sm-6 col-md-5">
+        <input name="arama" value="@Model.Arama" class="form-control" placeholder="Ad, soyad veya e-posta ara" />
+    </div>
+    <div class="col-sm-4 col-md-3">
+        <select name="rol" class="form-select">
+            <option value="">Tüm roller</option>
+            @foreach (var r in Roller.Hepsi)
+            {
+                <option value="@r" selected="@(Model.Rol == r)">@RolAdi(r)</option>
+            }
+        </select>
+    </div>
+    <div class="col-sm-2 col-md-2">
+        <button type="submit" class="btn btn-primary w-100">Ara</button>
+    </div>
+</form>
+
+<p class="small text-muted">
+    <strong>Veteriner</strong> rolü buradan değil, <a href="/Veteriner">Veterinerler</a> sayfasında profil
+    oluşturarak verilir. Hesap silmek yerine kilitlenir; böylece hayvan ve randevu geçmişi kaybolmaz.
+</p>
+
+@if (!Model.Kullanicilar.Any())
+{
+    <div class="alert alert-info">Aramaya uyan kullanıcı bulunamadı.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr><th>Ad Soyad</th><th>E-posta</th><th>Roller</th><th class="text-center">Hayvan</th><th>Durum</th><th>İşlemler</th></tr>
+            </thead>
+            <tbody>
+            @foreach (var k in Model.Kullanicilar)
+            {
+                var adminMi = k.Roller.Contains("Admin");
+                <tr>
+                    <td>
+                        @k.AdSoyad
+                        @if (k.KendisiMi)
+                        {
+                            <span class="badge text-bg-light border">Siz</span>
+                        }
+                    </td>
+                    <td>@k.Email<div class="small text-muted">@k.Telefon</div></td>
+                    <td>
+                        @foreach (var r in k.Roller.OrderBy(r => r))
+                        {
+                            <span class="badge @RolRengi(r) me-1">@RolAdi(r)</span>
+                        }
+                    </td>
+                    <td class="text-center">@k.HayvanSayisi</td>
+                    <td>
+                        @if (k.Kilitli)
+                        {
+                            <span class="badge text-bg-danger">Kilitli</span>
+                        }
+                        else
+                        {
+                            <span class="badge text-bg-success">Aktif</span>
+                        }
+                    </td>
+                    <td class="text-nowrap">
+                        @if (!k.KendisiMi)
+                        {
+                            <form method="post" class="d-inline" asp-action="@(adminMi ? "AdminligiKaldir" : "AdminYap")" asp-route-id="@k.Id">
+                                <input type="hidden" name="donus" value="@donus" />
+                                <button type="submit" class="btn btn-sm @(adminMi ? "btn-outline-secondary" : "btn-outline-primary")">
+                                    @(adminMi ? "Admin yetkisini al" : "Admin yap")
+                                </button>
+                            </form>
+                            <form method="post" class="d-inline" asp-action="@(k.Kilitli ? "KilidiAc" : "Kilitle")" asp-route-id="@k.Id">
+                                <input type="hidden" name="donus" value="@donus" />
+                                <button type="submit" class="btn btn-sm @(k.Kilitli ? "btn-outline-success" : "btn-outline-danger")">
+                                    @(k.Kilitli ? "Kilidi aç" : "Kilitle")
+                                </button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
