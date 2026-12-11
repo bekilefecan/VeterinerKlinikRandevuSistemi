@@ -12,7 +12,7 @@
         <p class="text-muted">
             Bir yapay zekâ asistanını (Claude Desktop, VS Code, MCP Inspector) hesabınıza bağlayın.
             Asistan, örneğin <em>“Pamuk'un bir sonraki aşısı ne zaman?”</em> sorusunun cevabını doğrudan buradan alır.
-            Asistan <strong>yalnızca sizin</strong> hayvan ve aşı bilgilerinizi görebilir.
+            Asistan <strong>yalnızca sizin</strong> hayvan, aşı ve randevu bilgilerinizi görebilir.
         </p>
 
         @if (yeniAnahtar != null)
@@ -69,6 +69,8 @@
             <li><code>hayvanlarim</code> — kayıtlı hayvanlarınızı listeler</li>
             <li><code>asi_takvimi(hayvanAdi)</code> — geçmiş ve yaklaşan aşılar</li>
             <li><code>asi_kaydi_ekle(hayvanAdi, asiAdi, yapilmaTarihi, sonrakiDozTarihi?)</code> — aşı kaydı ekler</li>
+            <li><code>uygun_saatler(hizmetAdi, tarih, klinikAdi?)</code> — bir hizmet için o günün uygun randevu saatleri</li>
+            <li><code>randevu_olustur(hayvanAdi, hizmetId, veterinerId, baslangic)</code> — randevu oluşturur</li>
         </ul>
     </div>
 </div>
