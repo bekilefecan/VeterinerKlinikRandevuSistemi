@@ -1,0 +1,82 @@
+@model RandevuForm
+@{
+    ViewData["Title"] = "Randevu al";
+    var secim = Model.Hizmetler.FirstOrDefault(h => h.Value == Model.HizmetId?.ToString());
+    var hayvan = Model.Hayvanlar.FirstOrDefault(h => h.Value == Model.HayvanId?.ToString());
+}
+<h1 class="mb-4">Randevu al</h1>
+@if (TempData["RandevuHatasi"] is string hata)
+{
+    <div class="alert alert-warning" role="alert">@hata</div>
+}
+@if (Model.Hayvanlar.Count == 0)
+{
+    <p>Randevu almak için önce hayvanınızı kaydedin.</p>
+    <a class="btn btn-primary" asp-controller="Hayvan" asp-action="Ekle">Hayvan ekle</a>
+}
+else if (Model.Hizmetler.Count == 0)
+{
+    <p>Şu anda randevu alınabilecek bir hizmet bulunmuyor.</p>
+}
+else
+{
+    <form asp-action="Al" method="get" class="row g-3 align-items-end mb-4" id="arama">
+        <div asp-validation-summary="All" class="text-danger"></div>
+        <div class="col-md-3">
+            <label asp-for="HayvanId" class="form-label">Hayvanım</label>
+            <select asp-for="HayvanId" asp-items="Model.Hayvanlar" class="form-select" required>
+                <option value="">Hayvan seçin</option>
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="HizmetId" class="form-label">Klinik ve hizmet</label>
+            <select asp-for="HizmetId" asp-items="Model.Hizmetler" class="form-select" required>
+                <option value="">Hizmet seçin</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="Tarih" class="form-label">Tarih</label>
+            <input asp-for="Tarih" type="date" min="@Model.Bugun.ToString("yyyy-MM-dd")" class="form-control" required />
+        </div>
+        <div><button class="btn btn-primary">Uygun saatleri göster</button></div>
+    </form>
+    @if (secim != null && hayvan != null && ViewData.ModelState.IsValid)
+    {
+        <section id="saatler">
+            <h2 class="h4">@hayvan.Text · @Model.Tarih?.ToString("dd.MM.yyyy")</h2>
+            <p>@secim.Text</p>
+            @if (Model.Saatler.Count == 0)
+            {
+                <p class="alert alert-info">Bu gün için uygun saat yok. Başka bir tarih veya hizmet seçin.</p>
+            }
+            @foreach (var aralik in Model.Saatler)
+            {
+                var ilk = aralik.IlkBaslangic.ToString("HH:mm");
+                var son = aralik.SonBaslangic.ToString("HH:mm");
+                <form method="post" asp-action="Al" class="card card-body shadow-sm mb-3">
+                    <input type="hidden" name="hayvanId" value="@Model.HayvanId" />
+                    <input type="hidden" name="hizmetId" value="@Model.HizmetId" />
+                    <input type="hidden" name="tarih" value="@Model.Tarih?.ToString("yyyy-MM-dd")" />
+                    <input type="hidden" name="veterinerId" value="@aralik.VeterinerId" />
+                    <div class="d-flex align-items-end gap-3 flex-wrap">
+                        <div class="me-auto">
+                            <h3 class="h5">@Model.Hekimler[aralik.VeterinerId]</h3>
+                            <span>Uygun başlangıç @(ilk == son ? ilk : $"{ilk} – {son}")</span>
+                        </div>
+                        <label>Başlangıç saati
+                            <input name="baslangic" type="time" class="form-control" min="@ilk" max="@son" value="@ilk" required />
+                        </label>
+                        <button class="btn btn-primary">Randevu al</button>
+                    </div>
+                </form>
+            }
+        </section>
+    }
+}
+@section Scripts {
+    <script>
+        document.getElementById("arama")?.addEventListener("input", () => {
+            document.getElementById("saatler")?.remove();
+        });
+    </script>
+}
