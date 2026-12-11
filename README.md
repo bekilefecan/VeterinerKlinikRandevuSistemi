@@ -240,5 +240,75 @@ Aynı hekime `10:15` için ikinci çağrı (çakışma) hata döner:
 3. *Transport Type*: Streamable HTTP, *URL*: `http://localhost:5000/mcp` (kendi portunuz), başlık: `Authorization: Bearer vk_...`
 4. *Tools* sekmesinden araçları listeleyip çalıştırın.
 
-> **Ekran görüntüleri:** _MCP Inspector araç listesi ve çağrı sonucu ekran görüntüleri buraya eklenecek (`docs/` klasörü)._
+### MCP İstemci Ekran Görüntüleri (MCP Inspector)
+
+Anahtar, `Authorization: Bearer vk_...` başlığı olarak istemciye girilmiştir. Aşağıdaki çağrılar gerçek sunucuya karşı yapılmıştır.
+
+**Bağlantı kuruldu (sunucu adı `VeterinerKlinikRandevuSistemi`, MCP 2025-11-25):**
+
+![MCP Inspector bağlantı](docs/ekran-goruntuleri/17-mcp-inspector-baglanti.png)
+
+**5 araç listelenir** (`asi_kaydi_ekle`, `asi_takvimi`, `hayvanlarim`, `randevu_olustur`, `uygun_saatler`):
+
+![MCP araç listesi](docs/ekran-goruntuleri/18-mcp-arac-listesi.png)
+
+**`asi_takvimi`: "Pamuk'un bir sonraki aşısı ne zaman?":**
+
+![asi_takvimi](docs/ekran-goruntuleri/20-mcp-asi-takvimi.png)
+
+**`uygun_saatler`: hizmet için o günün uygun saatleri:**
+
+![uygun_saatler](docs/ekran-goruntuleri/21-mcp-uygun-saatler.png)
+
+**`randevu_olustur` (veri yazan araç): randevu "Bekliyor" olarak açılır:**
+
+![randevu_olustur](docs/ekran-goruntuleri/22-mcp-randevu-olustur.png)
+
+**Çakışan saatte hata döner (kural web sitesiyle aynı serviste):**
+
+![randevu çakışma hatası](docs/ekran-goruntuleri/23-mcp-randevu-cakisma-hatasi.png)
+
+Diğer araç: `hayvanlarim` → [ekran görüntüsü](docs/ekran-goruntuleri/19-mcp-hayvanlarim.png).
+
+## Uygulama Ekran Görüntüleri
+
+Ekran görüntüleri, örnek verilerle doldurulmuş ayrı bir demo veritabanından alınmıştır.
+
+### Kayıt, giriş ve doğrulama
+
+| | |
+|---|---|
+| ![Ana sayfa](docs/ekran-goruntuleri/01-ana-sayfa.png) | ![Giriş](docs/ekran-goruntuleri/02-giris.png) |
+| Ana sayfa | Giriş |
+| ![Kayıt doğrulama](docs/ekran-goruntuleri/03-kayit-dogrulama-hatalari.png) | ![Hayvan ekle doğrulama](docs/ekran-goruntuleri/05-hayvan-ekle-dogrulama.png) |
+| Kayıt formunda client taraflı doğrulama | Hayvan ekleme formunda doğrulama |
+
+### Üye: hayvan, aşı ve randevu
+
+| | |
+|---|---|
+| ![Hayvanlarım](docs/ekran-goruntuleri/04-hayvanlarim.png) | ![Aşı takvimi](docs/ekran-goruntuleri/06-asi-takvimi.png) |
+| Hayvanlarım | Aşı takvimi (gecikmiş / yaklaşan / planlı) |
+| ![Randevu al](docs/ekran-goruntuleri/07-randevu-al-uygun-saatler.png) | ![Randevularım](docs/ekran-goruntuleri/08-randevularim.png) |
+| Randevu alma: uygun saatler hekim hekim | Randevularım |
+| ![Asistan erişimi](docs/ekran-goruntuleri/09-asistan-erisimi-anahtar.png) | |
+| MCP anahtarı, yalnızca bir kez gösterilir | |
+
+### Yetkilendirme
+
+| | |
+|---|---|
+| ![Başkasının hayvanı 404](docs/ekran-goruntuleri/10-baskasinin-hayvani-404.png) | ![Erişim engellendi](docs/ekran-goruntuleri/11-yetkisiz-sayfa-erisim-engellendi.png) |
+| Başka üyenin hayvanının id'si URL'ye yazılınca **404** | Üye, admin sayfasına girince erişim engeli |
+
+### Admin paneli ve yönetim ekranları
+
+| | |
+|---|---|
+| ![Admin paneli](docs/ekran-goruntuleri/12-admin-paneli.png) | ![Kullanıcılar](docs/ekran-goruntuleri/13-admin-kullanicilar.png) |
+| Yönetim paneli | Kullanıcı ve rol yönetimi |
+| ![Klinikler](docs/ekran-goruntuleri/14-klinikler.png) | ![Hizmetler](docs/ekran-goruntuleri/15-hizmetler.png) |
+| Klinikler | Hizmetler |
+| ![Veterinerler](docs/ekran-goruntuleri/16-veterinerler.png) | |
+| Veterinerler | |
 
