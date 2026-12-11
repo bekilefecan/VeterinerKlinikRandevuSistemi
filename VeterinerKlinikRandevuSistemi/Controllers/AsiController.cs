@@ -51,14 +51,17 @@ public class AsiController(AppDbContext db, UserManager<ApplicationUser> userMan
         model.HayvanId = hayvan.Id;
         model.HayvanAdi = hayvan.Ad;
 
-        DogumTarihiniKontrolEt(model, hayvan);
         if (!ModelState.IsValid)
             return View("Form", model);
 
-        var kayit = new AsiKaydi { HayvanId = hayvan.Id };
-        Doldur(kayit, model);
-        db.AsiKayitlari.Add(kayit);
-        await db.SaveChangesAsync();
+        // Kurallar ve kayıt serviste (MCP aracı asi_kaydi_ekle de aynı metodu kullanır)
+        var sonuc = await asiService.EkleAsync(KullaniciId, hayvan.Id, model.AsiAdi,
+            model.YapilmaTarihi!.Value, model.SonrakiDozTarihi);
+        if (!sonuc.Basarili)
+        {
+            HatalariEkle(sonuc.Hatalar);
+            return View("Form", model);
+        }
 
         TempData["Mesaj"] = "Aşı kaydı eklendi.";
         return HayvanDetayina(hayvan.Id);
@@ -95,7 +98,9 @@ public class AsiController(AppDbContext db, UserManager<ApplicationUser> userMan
         model.HayvanId = kayit.HayvanId;
         model.HayvanAdi = kayit.Hayvan!.Ad;
 
-        DogumTarihiniKontrolEt(model, kayit.Hayvan);
+        if (ModelState.IsValid)
+            HatalariEkle(asiService.KurallariDenetle(kayit.Hayvan, model.AsiAdi,
+                model.YapilmaTarihi!.Value, model.SonrakiDozTarihi));
         if (!ModelState.IsValid)
             return View("Form", model);
 
@@ -138,11 +143,11 @@ public class AsiController(AppDbContext db, UserManager<ApplicationUser> userMan
         kayit.SonrakiDozTarihi = model.SonrakiDozTarihi?.Date;
     }
 
-    private void DogumTarihiniKontrolEt(AsiViewModel model, Hayvan hayvan)
+    // Servisin kural hatalarını ilgili form alanının altına yaz
+    private void HatalariEkle(IEnumerable<AlanHatasi> hatalar)
     {
-        if (model.YapilmaTarihi.HasValue && model.YapilmaTarihi.Value.Date < hayvan.DogumTarihi.Date)
-            ModelState.AddModelError(nameof(model.YapilmaTarihi),
-                "Aşı tarihi hayvanın doğum tarihinden önce olamaz.");
+        foreach (var hata in hatalar)
+            ModelState.AddModelError(hata.Alan, hata.Mesaj);
     }
 
     private IActionResult HayvanDetayina(int hayvanId) =>

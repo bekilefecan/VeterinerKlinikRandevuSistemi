@@ -48,6 +48,9 @@
                             <li class="nav-item">
                                 <a class="nav-link @Aktif("Asi")" asp-controller="Asi" asp-action="Index">Aşı Takvimi</a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(aktifController == "Hesap" && ViewContext.RouteData.Values["action"]?.ToString()?.StartsWith("McpAnahtari") == true ? "active" : "")" asp-controller="Hesap" asp-action="McpAnahtari">Asistan Erişimi</a>
+                            </li>
                         }
                     </ul>
                     <partial name="_GirisPartial" />

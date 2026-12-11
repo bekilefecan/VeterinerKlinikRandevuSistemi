@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using VeterinerKlinikRandevuSistemi.Mcp;
 using VeterinerKlinikRandevuSistemi.Models;
 using VeterinerKlinikRandevuSistemi.ViewModels;
 
@@ -11,12 +12,15 @@ namespace VeterinerKlinikRandevuSistemi.Controllers
     {
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
+        private readonly McpAnahtarService _mcpAnahtarService;
 
         public HesapController(UserManager<ApplicationUser> userManager,
-                               SignInManager<ApplicationUser> signInManager)
+                               SignInManager<ApplicationUser> signInManager,
+                               McpAnahtarService mcpAnahtarService)
         {
             _userManager = userManager;
             _signInManager = signInManager;
+            _mcpAnahtarService = mcpAnahtarService;
         }
 
         // ---------- KAYIT ----------
@@ -124,6 +128,49 @@ namespace VeterinerKlinikRandevuSistemi.Controllers
         {
             await _signInManager.SignOutAsync();
             return RedirectToAction("Index", "Home");
+        }
+
+        // ---------- MCP ERİŞİM ANAHTARI (yapay zekâ asistanı için) ----------
+
+        [HttpGet]
+        [Authorize(Roles = Roller.Uye)]
+        public async Task<IActionResult> McpAnahtari()
+        {
+            var kullanici = await _userManager.GetUserAsync(User);
+            if (kullanici == null)
+                return Challenge();
+
+            ViewBag.AnahtarVar = await _mcpAnahtarService.AnahtariVarMiAsync(kullanici);
+            return View();
+        }
+
+        [HttpPost]
+        [Authorize(Roles = Roller.Uye)]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> McpAnahtariOlustur()
+        {
+            var kullanici = await _userManager.GetUserAsync(User);
+            if (kullanici == null)
+                return Challenge();
+
+            // Anahtar yönlendirme yapılmadan doğrudan gösterilir; TempData/çereze yazılmaz.
+            ViewBag.YeniAnahtar = await _mcpAnahtarService.YeniAnahtarUretAsync(kullanici);
+            ViewBag.AnahtarVar = true;
+            return View(nameof(McpAnahtari));
+        }
+
+        [HttpPost]
+        [Authorize(Roles = Roller.Uye)]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> McpAnahtariIptal()
+        {
+            var kullanici = await _userManager.GetUserAsync(User);
+            if (kullanici == null)
+                return Challenge();
+
+            await _mcpAnahtarService.IptalEtAsync(kullanici);
+            TempData["Mesaj"] = "MCP anahtarınız iptal edildi. Asistan artık verilerinize erişemez.";
+            return RedirectToAction(nameof(McpAnahtari));
         }
 
         // ---------- YETKİ YOK ----------

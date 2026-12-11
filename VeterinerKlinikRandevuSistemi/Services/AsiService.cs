@@ -1,6 +1,7 @@
 using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinikRandevuSistemi.Data;
+using VeterinerKlinikRandevuSistemi.Models;
 
 namespace VeterinerKlinikRandevuSistemi.Services
 {
@@ -59,6 +60,57 @@ namespace VeterinerKlinikRandevuSistemi.Services
                 .OrderBy(d => d.SonrakiDozTarihi)
                 .ThenBy(d => d.HayvanAdi)
                 .ToList();
+        }
+
+        public Task<List<AsiKaydi>> GecmisAsync(string sahipId, int hayvanId) =>
+            db.AsiKayitlari.AsNoTracking()
+                .Where(a => a.HayvanId == hayvanId && a.Hayvan!.SahipId == sahipId)
+                .OrderByDescending(a => a.YapilmaTarihi).ThenByDescending(a => a.Id)
+                .ToListAsync();
+
+        public List<AlanHatasi> KurallariDenetle(Hayvan hayvan, string? asiAdi,
+                                                 DateTime yapilmaTarihi, DateTime? sonrakiDozTarihi)
+        {
+            var hatalar = new List<AlanHatasi>();
+            var ad = asiAdi?.Trim() ?? "";
+
+            if (ad.Length < 2 || ad.Length > 100)
+                hatalar.Add(new(nameof(AsiKaydi.AsiAdi), "Aşı adı 2-100 karakter olmalıdır."));
+
+            if (yapilmaTarihi.Date > DateTime.Today)
+                hatalar.Add(new(nameof(AsiKaydi.YapilmaTarihi), "Yapıldığı tarih gelecekte olamaz."));
+
+            if (yapilmaTarihi.Date < hayvan.DogumTarihi.Date)
+                hatalar.Add(new(nameof(AsiKaydi.YapilmaTarihi), "Aşı tarihi hayvanın doğum tarihinden önce olamaz."));
+
+            if (sonrakiDozTarihi.HasValue && sonrakiDozTarihi.Value.Date <= yapilmaTarihi.Date)
+                hatalar.Add(new(nameof(AsiKaydi.SonrakiDozTarihi), "Sonraki doz tarihi, yapıldığı tarihten sonra olmalıdır."));
+
+            return hatalar;
+        }
+
+        public async Task<AsiEklemeSonucu> EkleAsync(string sahipId, int hayvanId, string asiAdi,
+                                                     DateTime yapilmaTarihi, DateTime? sonrakiDozTarihi)
+        {
+            // Sahiplik: hayvan bu kullanıcıya ait değilse "bulunamadı" (başkasının kaydı sızdırılmaz)
+            var hayvan = await db.Hayvanlar.FirstOrDefaultAsync(h => h.Id == hayvanId && h.SahipId == sahipId);
+            if (hayvan == null)
+                return new(null, [new("HayvanId", "Hayvan bulunamadı.")]);
+
+            var hatalar = KurallariDenetle(hayvan, asiAdi, yapilmaTarihi, sonrakiDozTarihi);
+            if (hatalar.Count > 0)
+                return new(null, hatalar);
+
+            var kayit = new AsiKaydi
+            {
+                HayvanId = hayvan.Id,
+                AsiAdi = asiAdi.Trim(),
+                YapilmaTarihi = yapilmaTarihi.Date,
+                SonrakiDozTarihi = sonrakiDozTarihi?.Date
+            };
+            db.AsiKayitlari.Add(kayit);
+            await db.SaveChangesAsync();
+            return new(kayit, []);
         }
     }
 }

@@ -1,6 +1,8 @@
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinikRandevuSistemi.Data;
+using VeterinerKlinikRandevuSistemi.Mcp;
 using VeterinerKlinikRandevuSistemi.Models;
 using VeterinerKlinikRandevuSistemi.Services;
 
@@ -37,6 +39,16 @@ namespace VeterinerKlinikRandevuSistemi
             // İş kuralları servis katmanında (MVC, API ve MCP aynı servisleri kullanacak)
             builder.Services.AddScoped<IAsiService, AsiService>();
 
+            // ---------- MCP sunucusu (yapay zekâ asistanı için araçlar) ----------
+            // İstemci, web sitesinden aldığı kişisel anahtarla bağlanır: "Authorization: Bearer vk_..."
+            builder.Services.AddHttpContextAccessor();
+            builder.Services.AddScoped<McpAnahtarService>();
+            builder.Services.AddAuthentication()
+                .AddScheme<AuthenticationSchemeOptions, McpAnahtarAuthHandler>(McpAnahtarAuthHandler.Sema, null);
+            builder.Services.AddMcpServer()
+                .WithHttpTransport() // Streamable HTTP, her istek kendi kimliğiyle değerlendirilir (stateless)
+                .WithTools<VeterinerMcpAraclari>();
+
             builder.Services.ConfigureApplicationCookie(options =>
             {
                 options.LoginPath = "/Hesap/Giris";
@@ -69,6 +81,12 @@ namespace VeterinerKlinikRandevuSistemi
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}")
                 .WithStaticAssets();
+
+            // MCP ucu: SADECE anahtar şemasıyla ve Üye rolüyle erişilir (tarayıcı çerezi burada geçmez)
+            app.MapMcp("/mcp").RequireAuthorization(policy => policy
+                .AddAuthenticationSchemes(McpAnahtarAuthHandler.Sema)
+                .RequireAuthenticatedUser()
+                .RequireRole(Roller.Uye));
 
             await app.RunAsync();
         }
