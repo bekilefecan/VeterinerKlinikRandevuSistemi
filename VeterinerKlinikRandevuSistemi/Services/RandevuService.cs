@@ -1,0 +1,112 @@
+using Microsoft.EntityFrameworkCore;
+using VeterinerKlinikRandevuSistemi.Data;
+using VeterinerKlinikRandevuSistemi.Models;
+
+namespace VeterinerKlinikRandevuSistemi.Services;
+
+public class RandevuService(AppDbContext db, TimeProvider saat) : IRandevuService
+{
+    public async Task<List<UygunSaatAraligi>> UygunSaatlerAsync(int hizmetId, DateOnly tarih, int? veterinerId = null)
+    {
+        var simdi = saat.GetLocalNow().DateTime;
+        var hizmet = await db.Hizmetler.AsNoTracking().Include(h => h.Klinik)
+            .FirstOrDefaultAsync(h => h.Id == hizmetId);
+        if (hizmet == null || tarih < DateOnly.FromDateTime(simdi) || hizmet.SureDakika is <= 0 or >= 1440)
+            return [];
+
+        var mesailer = await db.Musaitlikler.AsNoTracking()
+            .Where(m => m.Gun == tarih.DayOfWeek && (!veterinerId.HasValue || m.VeterinerId == veterinerId)
+                && m.Veteriner!.KlinikId == hizmet.KlinikId
+                && m.Veteriner.VeterinerHizmetler.Any(vh => vh.HizmetId == hizmetId))
+            .OrderBy(m => m.VeterinerId).ThenBy(m => m.BaslangicSaati).ToListAsync();
+        var hekimler = mesailer.Select(m => m.VeterinerId).Distinct().ToArray();
+        if (hekimler.Length == 0) return [];
+
+        var acilis = tarih.ToDateTime(hizmet.Klinik!.AcilisSaati);
+        var kapanis = tarih.ToDateTime(hizmet.Klinik.KapanisSaati);
+        var dolu = (await db.Randevular.AsNoTracking()
+            .Where(r => hekimler.Contains(r.VeterinerId) && r.Durum != RandevuDurumu.Reddedildi
+                && r.Baslangic < kapanis && r.Bitis > acilis)
+            .OrderBy(r => r.Baslangic).Select(r => new { r.VeterinerId, r.Baslangic, r.Bitis }).ToListAsync())
+            .ToLookup(r => r.VeterinerId);
+        var sonuc = new List<UygunSaatAraligi>();
+        foreach (var hekim in mesailer.GroupBy(m => m.VeterinerId))
+        {
+            var vardiyalar = new List<(DateTime Bas, DateTime Son)>();
+            foreach (var m in hekim)
+            {
+                var bas = tarih.ToDateTime(m.BaslangicSaati);
+                var son = tarih.ToDateTime(m.BitisSaati);
+                if (bas < acilis) bas = acilis;
+                if (bas <= simdi) bas = simdi.AddTicks(1);
+                if (son > kapanis) son = kapanis;
+                if (bas >= son) continue;
+                if (vardiyalar.Count == 0 || vardiyalar[^1].Son < bas)
+                    vardiyalar.Add((bas, son));
+                else if (son > vardiyalar[^1].Son)
+                    vardiyalar[^1] = (vardiyalar[^1].Bas, son);
+            }
+
+            foreach (var vardiya in vardiyalar)
+            {
+                var bas = vardiya.Bas;
+                foreach (var r in dolu[hekim.Key])
+                {
+                    if (r.Bitis <= bas) continue;
+                    if (r.Baslangic >= vardiya.Son) break;
+                    AralikEkle(bas, r.Baslangic);
+                    bas = r.Bitis;
+                }
+                AralikEkle(bas, vardiya.Son);
+            }
+
+            void AralikEkle(DateTime bas, DateTime son)
+            {
+                var dakika = TimeSpan.TicksPerMinute;
+                if ((son - bas).TotalMinutes < hizmet.SureDakika) return;
+                var ilk = bas.AddTicks((dakika - bas.Ticks % dakika) % dakika);
+                var sonBaslangic = son.AddMinutes(-hizmet.SureDakika);
+                var sonDakika = sonBaslangic.AddTicks(-(sonBaslangic.Ticks % dakika));
+                if (ilk <= sonDakika) sonuc.Add(new(hekim.Key, ilk, sonDakika));
+            }
+        }
+        return sonuc;
+    }
+
+    public async Task<RandevuSonucu> OlusturAsync(string sahipId, int hayvanId, int veterinerId, int hizmetId, DateTime baslangic)
+    {
+        if (baslangic <= saat.GetLocalNow().DateTime || baslangic.Ticks % TimeSpan.TicksPerMinute != 0)
+            return new(null, "Gelecekte, dakika hassasiyetinde bir saat seçin.");
+
+        // SQLite yazma işlemi baştan kilit alır. İkinci istek, ilk kaydı gördükten sonra uygunluğu kontrol eder.
+        using var tx = await db.Database.BeginTransactionAsync();
+        if (!await db.Hayvanlar.AnyAsync(h => h.Id == hayvanId && h.SahipId == sahipId))
+            return new(null, "Seçilen hayvan hesabınızda bulunamadı.");
+        var hizmet = await db.Hizmetler.AsNoTracking().FirstOrDefaultAsync(h => h.Id == hizmetId);
+        if (hizmet == null || !await db.VeterinerHizmetler.AnyAsync(vh => vh.VeterinerId == veterinerId
+            && vh.HizmetId == hizmetId && vh.Veteriner!.KlinikId == hizmet.KlinikId))
+            return new(null, "Seçilen hekim bu hizmeti vermiyor.");
+        var araliklar = await UygunSaatlerAsync(hizmetId, DateOnly.FromDateTime(baslangic), veterinerId);
+        if (!araliklar.Any(a => a.IlkBaslangic <= baslangic && baslangic <= a.SonBaslangic))
+        {
+            if (hizmet.SureDakika is > 0 and < 1440 && DateTime.MaxValue - baslangic >= TimeSpan.FromMinutes(hizmet.SureDakika))
+            {
+                var bitis = baslangic.AddMinutes(hizmet.SureDakika);
+                if (await db.Randevular.AnyAsync(r => r.VeterinerId == veterinerId && r.Durum != RandevuDurumu.Reddedildi
+                    && r.Baslangic < bitis && baslangic < r.Bitis))
+                    return new(null, "Seçilen saat ve hizmet süresi hekimin başka bir randevusuyla çakışıyor.");
+            }
+            return new(null, "Hizmetin tamamı hekimin ve kliniğin çalışma saatleri içinde olmalıdır.");
+        }
+
+        var kayit = new Randevu {
+            HayvanId = hayvanId, VeterinerId = veterinerId, HizmetId = hizmet.Id,
+            Baslangic = baslangic, Bitis = baslangic.AddMinutes(hizmet.SureDakika),
+            SureDakika = hizmet.SureDakika, Ucret = hizmet.Ucret
+        };
+        db.Randevular.Add(kayit);
+        await db.SaveChangesAsync();
+        await tx.CommitAsync();
+        return new(kayit, null);
+    }
+}

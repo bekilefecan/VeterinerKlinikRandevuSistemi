@@ -375,6 +375,47 @@ namespace VeterinerKlinikRandevuSistemi.Migrations
                     b.ToTable("Musaitlikler");
                 });
 
+            modelBuilder.Entity("VeterinerKlinikRandevuSistemi.Models.Randevu", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("Baslangic")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("Bitis")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Durum")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("HayvanId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("HizmetId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("SureDakika")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("Ucret")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("VeterinerId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("HayvanId");
+
+                    b.HasIndex("HizmetId");
+
+                    b.HasIndex("VeterinerId", "Baslangic");
+
+                    b.ToTable("Randevular");
+                });
+
             modelBuilder.Entity("VeterinerKlinikRandevuSistemi.Models.Uzmanlik", b =>
                 {
                     b.Property<int>("Id")
@@ -535,6 +576,33 @@ namespace VeterinerKlinikRandevuSistemi.Migrations
                         .HasForeignKey("VeterinerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Veteriner");
+                });
+
+            modelBuilder.Entity("VeterinerKlinikRandevuSistemi.Models.Randevu", b =>
+                {
+                    b.HasOne("VeterinerKlinikRandevuSistemi.Models.Hayvan", "Hayvan")
+                        .WithMany()
+                        .HasForeignKey("HayvanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("VeterinerKlinikRandevuSistemi.Models.Hizmet", "Hizmet")
+                        .WithMany()
+                        .HasForeignKey("HizmetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("VeterinerKlinikRandevuSistemi.Models.Veteriner", "Veteriner")
+                        .WithMany()
+                        .HasForeignKey("VeterinerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Hayvan");
+
+                    b.Navigation("Hizmet");
 
                     b.Navigation("Veteriner");
                 });
