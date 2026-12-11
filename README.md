@@ -30,33 +30,33 @@ Toplam 20 commit: her kişi **10 commit**, hepsi **10 farklı günde** (günde e
 
 ### Fatih: kimlik, hayvan, admin, MCP
 
-| # | Commit | Kapsam |
-|---|---|---|
-| 1 | README iskeleti, .NET 10, paketler | `README.md`, `.csproj` |
-| 2 | Modeller ve veritabanı | `ApplicationUser`, `Hayvan`, `AsiKaydi`, `AppDbContext`, ilk migration |
-| 3 | Identity ve roller | Admin / Veteriner / Üye rolleri, admin seed |
-| 4 | Kayıt ve giriş | Kayıt, giriş, çıkış sayfaları |
-| 5 | Hayvan CRUD | Sahiplik kontrolü: üye yalnız kendi hayvanını görür |
-| 6 | Aşı kaydı CRUD | Aşı adı, tarih, sonraki doz; yaklaşan aşılar |
-| 7 | Tema | Bootstrap 5, `_Layout`, rol bazlı navbar |
-| 8 | Admin paneli | Dashboard, kullanıcı ve rol yönetimi |
-| 9 | MCP sunucusu | `asi_takvimi`, `uygun_saatler`, `randevu_olustur` araçları |
-| 10 | MCP yetkilendirme ve rapor | Kullanıcıya özel veri, ER diyagramı, MCP ekran görüntüsü |
+| # | Commit | Kapsam | Durum |
+|---|---|---|---|
+| 1 | README iskeleti, .NET 10, paketler | `README.md`, `.csproj` | ✅ |
+| 2 | Modeller ve veritabanı | `ApplicationUser`, `Hayvan`, `AsiKaydi`, `AppDbContext`, ilk migration | ✅ |
+| 3 | Identity ve roller | Admin / Veteriner / Üye rolleri, admin seed | ✅ |
+| 4 | Kayıt ve giriş | Kayıt, giriş, çıkış sayfaları | ✅ |
+| 5 | Hayvan CRUD | Sahiplik kontrolü: üye yalnız kendi hayvanını görür | ✅ |
+| 6 | Aşı kaydı CRUD | Aşı adı, tarih, sonraki doz; yaklaşan aşılar | ✅ |
+| 7 | Tema | Bootstrap 5, `_Layout`, rol bazlı navbar | ✅ |
+| 8 | Admin paneli | Dashboard, kullanıcı ve rol yönetimi | ✅ |
+| 9 | MCP sunucusu | `asi_takvimi`, `uygun_saatler`, `randevu_olustur` araçları | ✅ |
+| 10 | MCP yetkilendirme ve rapor | Kullanıcıya özel veri, ER diyagramı, MCP ekran görüntüsü | ✅ |
 
 ### Arkadaşımız: klinik, veteriner, randevu, API
 
-| # | Commit | Kapsam |
-|---|---|---|
-| 1 | Klinik ve hizmet modelleri | `Klinik` (çalışma saatleri), `Hizmet` (süre, ücret) |
-| 2 | Veteriner modelleri | `Veteriner`, `Uzmanlik`, `Musaitlik`, `VeterinerHizmet` |
-| 3 | Klinik CRUD | Controller, view'lar, validation |
-| 4 | Hizmet CRUD | Controller, view'lar, validation |
-| 5 | Veteriner CRUD | Uzmanlık, verebildiği hizmetler, müsaitlik saatleri |
-| 6 | `RandevuService` | Müsaitlik ve çakışma kontrolü (hizmet süresi dahil), uyarı mesajları |
-| 7 | Randevu alma sayfası | Hayvan, hizmet ve hekim seçimi; fiyat ve süre kaydı |
-| 8 | Onay mekanizması | Bekliyor → Onaylı / Reddedildi; veteriner onayı; muayene notu |
-| 9 | REST API | Hekim listesi, uygun hekimler, aşı geçmişi; DTO ve HTTP 200/201/400/404 |
-| 10 | Rapor API'si | Hizmet türüne göre randevu sayısı ve ciro (LINQ), API örnek istek/cevap |
+| # | Commit | Kapsam | Durum |
+|---|---|---|---|
+| 1 | Klinik ve hizmet modelleri | `Klinik` (çalışma saatleri), `Hizmet` (süre, ücret) | ✅ |
+| 2 | Veteriner modelleri | `Veteriner`, `Uzmanlik`, `Musaitlik`, `VeterinerHizmet` | ✅ |
+| 3 | Klinik CRUD | Controller, view'lar, validation | ✅ |
+| 4 | Hizmet CRUD | Controller, view'lar, validation | ✅ |
+| 5 | Veteriner CRUD | Uzmanlık, verebildiği hizmetler, müsaitlik saatleri | ✅ |
+| 6 | `RandevuService` | Müsaitlik ve çakışma kontrolü (hizmet süresi dahil), uyarı mesajları | ✅ |
+| 7 | Randevu alma sayfası | Hayvan, hizmet ve hekim seçimi; fiyat ve süre kaydı | ⬜ |
+| 8 | Onay mekanizması | Bekliyor → Onaylı / Reddedildi; veteriner onayı; muayene notu | ⬜ |
+| 9 | REST API | Hekim listesi, uygun hekimler, aşı geçmişi; DTO ve HTTP 200/201/400/404 | ⬜ |
+| 10 | Rapor API'si | Hizmet türüne göre randevu sayısı ve ciro (LINQ), API örnek istek/cevap | ⬜ |
 
 ### Birlikte (her iki commit sayısına dahil)
 - Her CRUD'da **client ve server taraflı validation**.
@@ -82,15 +82,16 @@ Toplam 20 commit: her kişi **10 commit**, hepsi **10 farklı günde** (günde e
 7. Teslim tarihinden sonra repoda değişiklik yapılmaz.
 
 ## Yapılacaklar (genel kontrol listesi)
-- [ ] Tüm varlıklar için tam CRUD (Hizmet, Veteriner, Evcil Hayvan, Aşı Kaydı, Randevu, Klinik)
-- [ ] Client + server validation
-- [ ] Admin paneli
-- [ ] Kayıt / giriş
-- [ ] 3 rol ve doğru authorization (id değiştirerek başkasının verisine erişilememeli)
-- [ ] Admin: `B241210081@sakarya.edu.tr` / şifre `sau`
+- [ ] Tüm varlıklar için tam CRUD: Hizmet, Veteriner, Evcil Hayvan, Aşı Kaydı, Klinik tamam; **Randevu** (liste, detay, iptal/düzenleme, onay) bekliyor
+- [ ] Client + server validation (randevu alma sayfası eklenince o forma da)
+- [x] Admin paneli
+- [x] Kayıt / giriş
+- [ ] 3 rol ve doğru authorization (id değiştirerek başkasının verisine erişilememeli): hayvan, aşı, admin ve MCP tamam; randevu sayfaları bekliyor
+- [x] Admin: `B241210081@sakarya.edu.tr` / şifre `sau`
 - [ ] REST API (LINQ, DTO, doğru HTTP kodları)
 - [x] MCP sunucusu, en az 3 araç (en az biri veri yazan)
-- [ ] README raporu: tanıtım, ER diyagramı, ekran görüntüleri, API uçları ve örnek istek/cevap, MCP araçları ve istemci ekran görüntüsü
+- [ ] README raporu (ER diyagramı ve MCP bölümü yazıldı; API bölümü, ekran görüntüleri ve arkadaşın bilgileri bekliyor): tanıtım, ER diyagramı, ekran görüntüleri, API uçları ve örnek istek/cevap, MCP araçları ve istemci ekran görüntüsü
+- [ ] **Güvenlik uyarısı (NU1902):** `Microsoft.AspNetCore.Identity.EntityFrameworkCore 10.0.15` için orta seviye açık bildiriliyor ([GHSA-47j5-f64q-w7xc](https://github.com/advisories/GHSA-47j5-f64q-w7xc)). Ortak `.csproj` olduğu için iki kişi anlaşıp tek küçük PR ile paket sürümleri güncellenecek.
 - [ ] SABİS'e 3 satırlık `.txt` yüklemesi (numara, ad soyad, GitHub adresi), her öğrenci kendi dosyasını yükler
 
 ---
