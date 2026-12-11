@@ -1,0 +1,9 @@
+@model Veteriner
+@{ ViewData["Title"] = "Veterineri sil"; }
+<h1>Veterineri sil</h1>
+<p><strong>@Model.Kullanici?.Ad @Model.Kullanici?.Soyad</strong> için veteriner profili, hizmet atamaları ve müsaitlik saatleri silinecek. Kullanıcı hesabından veteriner rolü kaldırılacak.</p>
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<form asp-action="Sil" asp-route-id="@Model.Id" method="post">
+    <button class="btn btn-danger">Veterineri sil</button>
+    <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+</form>
