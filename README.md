@@ -43,7 +43,7 @@ Toplam 20 commit: her kişi **10 commit**, hepsi **10 farklı günde** (günde e
 | 9 | MCP sunucusu | `asi_takvimi`, `uygun_saatler`, `randevu_olustur` araçları | ✅ |
 | 10 | MCP yetkilendirme ve rapor | Kullanıcıya özel veri, ER diyagramı, MCP ekran görüntüsü | ✅ |
 
-### Arkadaşımız: klinik, veteriner, randevu, API
+### Efe Can: klinik, veteriner, randevu, API
 
 | # | Commit | Kapsam | Durum |
 |---|---|---|---|
@@ -65,9 +65,9 @@ Toplam 20 commit: her kişi **10 commit**, hepsi **10 farklı günde** (günde e
 
 ### Bağımlılıklar (sıra önemli)
 1. Fatih #1–#3 önce main'e girer (Identity ve `AppDbContext`).
-2. Arkadaşımızın #1–#2'si bununla paralel yapılabilir.
+2. Efe Can #1–#2'si bununla paralel yapılabilir.
 3. `Randevu` modeli `Hayvan`'a bağlı, bu yüzden Fatih #2'den sonra eklenir.
-4. MCP (Fatih #9) en sona yakın, `RandevuService`'e (arkadaşımız #6) ihtiyaç duyar.
+4. MCP (Fatih #9) en sona yakın, `RandevuService`'e (Efe Can #6) ihtiyaç duyar.
 
 ---
 
