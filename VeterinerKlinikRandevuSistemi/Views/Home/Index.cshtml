@@ -30,7 +30,16 @@
         <div class="card h-100 shadow-sm ozellik-kart">
             <div class="card-body">
                 <div class="ozellik-ikon" aria-hidden="true">📅</div>
-                <h2 class="h5 card-title">Kolay randevu</h2>
+                <h2 class="h5 card-title">
+                    @if (User.IsInRole(Roller.Uye) || User.Identity?.IsAuthenticated != true)
+                    {
+                        <a asp-controller="Randevu" asp-action="Al" class="stretched-link">Kolay randevu</a>
+                    }
+                    else
+                    {
+                        <text>Kolay randevu</text>
+                    }
+                </h2>
                 <p class="card-text text-muted">Hayvanınızı, hizmeti ve hekimi seçin; uygun saatler size gösterilsin.</p>
             </div>
         </div>

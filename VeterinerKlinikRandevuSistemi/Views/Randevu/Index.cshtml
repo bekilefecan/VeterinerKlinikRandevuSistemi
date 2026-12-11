@@ -1,0 +1,23 @@
+@model IReadOnlyList<Randevu>
+@{ ViewData["Title"] = "Randevularım"; }
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <h1 class="mb-0">Randevularım</h1>
+    <a class="btn btn-primary" asp-action="Al">Randevu al</a>
+</div>
+@if (Model.Count == 0)
+{
+    <p>Henüz randevunuz yok.</p>
+}
+@foreach (var r in Model)
+{
+    <article class="card shadow-sm mb-3">
+        <div class="card-body">
+            <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center">
+                <h2 class="h5 mb-0">@r.Hayvan?.Ad · @r.Hizmet?.Ad</h2>
+                <span class="badge bg-secondary">@(r.Durum == RandevuDurumu.Onayli ? "Onaylı" : r.Durum.ToString())</span>
+            </div>
+            <p class="mt-2 mb-1">@r.Baslangic.ToString("dd.MM.yyyy HH:mm") – @r.Bitis.ToString("HH:mm") · @r.SureDakika dk · @r.Ucret.ToString("N2") TL</p>
+            <p class="text-muted mb-0">@r.Hizmet?.Klinik?.Ad · @r.Veteriner?.Kullanici?.Ad @r.Veteriner?.Kullanici?.Soyad</p>
+        </div>
+    </article>
+}
