@@ -4,7 +4,7 @@
 |---|---|
 | **Ders** | Web Programlama (2026-2027 Güz) – Proje Ödevi |
 | **Öğrenci 1** | B241210081 – Fatih Akbıyık – B Grubu |
-| **Öğrenci 2** | _(numara)_ – _(ad soyad)_ – _(ders grubu)_ |
+| **Öğrenci 2** | B241210379 – Efe Can BEKİL – B grubu |
 | **GitHub** | https://github.com/bekilefecan/VeterinerKlinikRandevuSistemi |
 
 ## Proje Hakkında
