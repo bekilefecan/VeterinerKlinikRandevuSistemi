@@ -10,8 +10,8 @@
 
     @if (User.IsInRole("Admin"))
     {
-        <a class="btn btn-light btn-lg me-2" asp-controller="Klinik" asp-action="Index">Klinikleri yönet</a>
-        <a class="btn btn-outline-light btn-lg" asp-controller="Hizmet" asp-action="Index">Hizmetleri yönet</a>
+        <a class="btn btn-light btn-lg me-2" asp-controller="Admin" asp-action="Index">Yönetim Paneli</a>
+        <a class="btn btn-outline-light btn-lg" asp-controller="Admin" asp-action="Kullanicilar">Kullanıcılar</a>
     }
     else if (User.IsInRole("Uye"))
     {
