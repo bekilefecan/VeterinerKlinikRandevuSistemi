@@ -14,11 +14,13 @@ namespace VeterinerKlinikRandevuSistemi.Mcp
     //
     // YETKİ: /mcp ucu McpAnahtari şemasıyla korunur (Program.cs). Her araç sadece anahtarın
     // sahibi olan kullanıcının verisini görür ve değiştirir; başka kullanıcının hayvanı "bulunamadı" olur.
-    // İŞ KURALLARI: Aşı hesapları ve kuralları MVC sayfalarıyla aynı IAsiService'te.
+    // İŞ KURALLARI: Aşı kuralları IAsiService'te, müsaitlik ve çakışma kontrolü IRandevuService'te;
+    // MVC sayfalarıyla aynı servisler kullanılır, kural burada tekrar yazılmaz.
     [McpServerToolType]
-    public class VeterinerMcpAraclari(AppDbContext db, IAsiService asiService, IHttpContextAccessor http)
+    public class VeterinerMcpAraclari(AppDbContext db, IAsiService asiService, IRandevuService randevuService, IHttpContextAccessor http)
     {
         private const string TarihBicimi = "yyyy-MM-dd";
+        private const string SaatBicimi = "yyyy-MM-dd HH:mm";
         private static readonly CultureInfo Tr = new("tr-TR");
 
         private string KullaniciId =>
@@ -113,6 +115,84 @@ namespace VeterinerKlinikRandevuSistemi.Mcp
             };
         }
 
+        // ---------- ARAÇ 4: uygun_saatler ----------
+        [McpServerTool(Name = "uygun_saatler", ReadOnly = true)]
+        [Description("Bir hizmet için belirli bir gündeki uygun randevu saatlerini hekim hekim listeler. " +
+                     "Her aralıkta ilkBaslangic ile sonBaslangic arasındaki (dakika hassasiyetinde) her saat seçilebilir. " +
+                     "Sonuçtaki hizmetId ve veterinerId, randevu_olustur aracında kullanılır.")]
+        public async Task<object> UygunSaatler(
+            [Description("Hizmetin adı (ör. Muayene, Aşı). Büyük/küçük harf fark etmez.")] string hizmetAdi,
+            [Description("Tarih, yyyy-MM-dd biçiminde")] string tarih,
+            [Description("Aynı adlı hizmet birden fazla klinikte varsa klinik adı")] string? klinikAdi = null)
+        {
+            var hizmet = await HizmetBulAsync(hizmetAdi, klinikAdi);
+            var gun = DateOnly.FromDateTime(TarihCevir(tarih, "tarih")!.Value);
+
+            var araliklar = await randevuService.UygunSaatlerAsync(hizmet.Id, gun);
+            var hekimIdleri = araliklar.Select(a => a.VeterinerId).Distinct().ToList();
+            var adlar = (await db.Veterinerler.AsNoTracking()
+                    .Where(v => hekimIdleri.Contains(v.Id))
+                    .Select(v => new { v.Id, v.Kullanici!.Ad, v.Kullanici.Soyad })
+                    .ToListAsync())
+                .ToDictionary(v => v.Id, v => $"{v.Ad} {v.Soyad}");
+
+            return new
+            {
+                hizmetId = hizmet.Id,
+                hizmet = hizmet.Ad,
+                klinik = hizmet.Klinik!.Ad,
+                sureDakika = hizmet.SureDakika,
+                ucretTl = hizmet.Ucret,
+                tarih = gun.ToString(TarihBicimi),
+                uygunHekimSayisi = hekimIdleri.Count,
+                hekimler = araliklar.GroupBy(a => a.VeterinerId).Select(g => new
+                {
+                    veterinerId = g.Key,
+                    veteriner = adlar.GetValueOrDefault(g.Key, "?"),
+                    uygunAraliklar = g.Select(a => new
+                    {
+                        ilkBaslangic = a.IlkBaslangic.ToString(SaatBicimi),
+                        sonBaslangic = a.SonBaslangic.ToString(SaatBicimi)
+                    })
+                }),
+                not = hekimIdleri.Count == 0 ? "Bu gün için uygun hekim veya saat yok; başka bir gün deneyin." : null
+            };
+        }
+
+        // ---------- ARAÇ 5: randevu_olustur (veri yazan araç) ----------
+        [McpServerTool(Name = "randevu_olustur", Destructive = false, Idempotent = false)]
+        [Description("Kullanıcının bir hayvanı için randevu oluşturur. Önce uygun_saatler ile uygun bir saat bulunmalıdır. " +
+                     "Çakışma ve çalışma saati kuralları web sitesiyle aynıdır; randevu \"Bekliyor\" durumunda açılır.")]
+        public async Task<object> RandevuOlustur(
+            [Description("Evcil hayvanın adı (ör. Pamuk)")] string hayvanAdi,
+            [Description("uygun_saatler sonucundaki hizmetId")] int hizmetId,
+            [Description("uygun_saatler sonucundaki veterinerId")] int veterinerId,
+            [Description("Randevu başlangıcı, yyyy-MM-dd HH:mm biçiminde (ör. 2026-12-14 10:30)")] string baslangic)
+        {
+            var hayvan = await HayvanBulAsync(hayvanAdi);
+            if (!DateTime.TryParseExact((baslangic ?? "").Trim(), SaatBicimi, CultureInfo.InvariantCulture,
+                                        DateTimeStyles.None, out var zaman))
+                throw new McpException($"baslangic geçersiz: '{baslangic}'. Beklenen biçim yyyy-MM-dd HH:mm (ör. 2026-12-14 10:30).");
+
+            // Sahip her zaman anahtardan gelir; araç parametresi değildir
+            var sonuc = await randevuService.OlusturAsync(KullaniciId, hayvan.Id, veterinerId, hizmetId, zaman);
+            if (sonuc.Kayit == null)
+                throw new McpException("Randevu oluşturulamadı: " + sonuc.Hata);
+
+            var r = sonuc.Kayit;
+            return new
+            {
+                mesaj = $"{hayvan.Ad} için randevu oluşturuldu; hekim onayı bekleniyor.",
+                randevuId = r.Id,
+                hayvan = hayvan.Ad,
+                baslangic = r.Baslangic.ToString(SaatBicimi),
+                bitis = r.Bitis.ToString(SaatBicimi),
+                sureDakika = r.SureDakika,
+                ucretTl = r.Ucret,
+                durum = r.Durum.ToString()
+            };
+        }
+
         // ---------- YARDIMCILAR ----------
 
         // Ada göre sadece kullanıcının kendi hayvanları arasında arar (Türkçe büyük/küçük harf duyarsız).
@@ -138,12 +218,29 @@ namespace VeterinerKlinikRandevuSistemi.Mcp
             };
         }
 
+        // Hizmeti ada göre bulur (Türkçe büyük/küçük harf duyarsız); birden fazla klinikte varsa klinik adı ister.
+        private async Task<Hizmet> HizmetBulAsync(string hizmetAdi, string? klinikAdi)
+        {
+            var aranan = (hizmetAdi ?? "").Trim();
+            var hepsi = await db.Hizmetler.AsNoTracking().Include(h => h.Klinik).ToListAsync();
+
+            bool Esit(string a, string? b) => string.Compare(a.Trim(), (b ?? "").Trim(), Tr, CompareOptions.IgnoreCase) == 0;
+            var eslesenler = hepsi.Where(h => Esit(h.Ad, aranan) && (string.IsNullOrWhiteSpace(klinikAdi) || Esit(h.Klinik!.Ad, klinikAdi))).ToList();
+
+            return eslesenler.Count switch
+            {
+                1 => eslesenler[0],
+                0 => throw new McpException($"'{aranan}' adında bir hizmet bulunamadı. Hizmetler: {string.Join(", ", hepsi.Select(h => h.Ad).Distinct())}."),
+                _ => throw new McpException($"'{aranan}' birden fazla klinikte var: {string.Join(", ", eslesenler.Select(h => h.Klinik!.Ad))}. klinikAdi belirtin.")
+            };
+        }
+
         private static DateTime? TarihCevir(string? deger, string alan)
         {
             if (string.IsNullOrWhiteSpace(deger))
             {
-                if (alan == "yapilmaTarihi")
-                    throw new McpException("yapilmaTarihi zorunludur (yyyy-MM-dd).");
+                if (alan is "yapilmaTarihi" or "tarih")
+                    throw new McpException($"{alan} zorunludur (yyyy-MM-dd).");
                 return null;
             }
 
