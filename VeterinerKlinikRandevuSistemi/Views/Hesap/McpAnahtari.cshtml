@@ -1,0 +1,74 @@
+@{
+    ViewData["Title"] = "Asistan Erişimi";
+    var anahtarVar = ViewBag.AnahtarVar == true;
+    var yeniAnahtar = ViewBag.YeniAnahtar as string;
+    var mcpAdresi = $"{Context.Request.Scheme}://{Context.Request.Host}/mcp";
+    var gosterilenAnahtar = yeniAnahtar ?? "vk_...";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <h1>Asistan Erişimi (MCP)</h1>
+        <p class="text-muted">
+            Bir yapay zekâ asistanını (Claude Desktop, VS Code, MCP Inspector) hesabınıza bağlayın.
+            Asistan, örneğin <em>“Pamuk'un bir sonraki aşısı ne zaman?”</em> sorusunun cevabını doğrudan buradan alır.
+            Asistan <strong>yalnızca sizin</strong> hayvan ve aşı bilgilerinizi görebilir.
+        </p>
+
+        @if (yeniAnahtar != null)
+        {
+            <div class="alert alert-warning">
+                <h2 class="h5">Anahtarınız oluşturuldu</h2>
+                <p class="mb-2">Bu anahtar <strong>sadece şimdi bir kez</strong> gösterilir. Kopyalayıp güvenli bir yere kaydedin; kimseyle paylaşmayın.</p>
+                <div class="input-group">
+                    <input id="mcpAnahtar" class="form-control font-monospace" value="@yeniAnahtar" readonly />
+                    <button class="btn btn-outline-secondary" type="button"
+                            onclick="navigator.clipboard.writeText(document.getElementById('mcpAnahtar').value); this.textContent='Kopyalandı';">Kopyala</button>
+                </div>
+            </div>
+        }
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h2 class="h5">Anahtar durumu</h2>
+                @if (anahtarVar)
+                {
+                    <p><span class="badge text-bg-success">Etkin</span> Hesabınız için bir MCP anahtarı var.</p>
+                    <form asp-action="McpAnahtariOlustur" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-outline-primary">Yeni anahtar oluştur</button>
+                    </form>
+                    <form asp-action="McpAnahtariIptal" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-outline-danger">Anahtarı iptal et</button>
+                    </form>
+                    <p class="small text-muted mt-2 mb-0">Yeni anahtar oluşturunca eskisi hemen geçersiz olur.</p>
+                }
+                else
+                {
+                    <p><span class="badge text-bg-secondary">Yok</span> Henüz bir MCP anahtarınız yok.</p>
+                    <form asp-action="McpAnahtariOlustur" method="post">
+                        <button type="submit" class="btn btn-primary">Anahtar oluştur</button>
+                    </form>
+                }
+            </div>
+        </div>
+
+        <h2 class="h5">Bağlantı bilgileri</h2>
+        <dl class="row">
+            <dt class="col-sm-3">Adres</dt><dd class="col-sm-9"><code>@mcpAdresi</code></dd>
+            <dt class="col-sm-3">Taşıma</dt><dd class="col-sm-9">Streamable HTTP</dd>
+            <dt class="col-sm-3">Başlık</dt><dd class="col-sm-9"><code>Authorization: Bearer @gosterilenAnahtar</code></dd>
+        </dl>
+
+        <h3 class="h6">MCP Inspector ile deneme</h3>
+        <pre class="bg-light border rounded p-3 small">npx @@modelcontextprotocol/inspector</pre>
+        <p class="small text-muted">Açılan sayfada <em>Transport Type</em>: Streamable HTTP, <em>URL</em>: <code>@mcpAdresi</code>,
+            <em>Authentication</em> bölümünde başlık adı <code>Authorization</code>, değeri <code>Bearer @gosterilenAnahtar</code>.</p>
+
+        <h3 class="h6">Araçlar</h3>
+        <ul>
+            <li><code>hayvanlarim</code> — kayıtlı hayvanlarınızı listeler</li>
+            <li><code>asi_takvimi(hayvanAdi)</code> — geçmiş ve yaklaşan aşılar</li>
+            <li><code>asi_kaydi_ekle(hayvanAdi, asiAdi, yapilmaTarihi, sonrakiDozTarihi?)</code> — aşı kaydı ekler</li>
+        </ul>
+    </div>
+</div>

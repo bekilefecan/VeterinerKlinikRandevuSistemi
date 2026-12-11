@@ -4,7 +4,8 @@ namespace VeterinerKlinikRandevuSistemi.ViewModels
 {
     // Aşı kaydı ekleme / düzenleme formu.
     // HayvanId adresten (route) gelir ve controller'da sahiplik kontrolünden geçer.
-    public class AsiViewModel : IValidatableObject
+    // Tarih kuralları (gelecek tarih, doğumdan önce, sonraki doz sırası) AsiService.KurallariDenetle'de.
+    public class AsiViewModel
     {
         public int Id { get; set; }
 
@@ -25,17 +26,5 @@ namespace VeterinerKlinikRandevuSistemi.ViewModels
         [DataType(DataType.Date)]
         [Display(Name = "Sonraki Doz Tarihi")]
         public DateTime? SonrakiDozTarihi { get; set; }
-
-        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
-        {
-            if (YapilmaTarihi.HasValue && YapilmaTarihi.Value.Date > DateTime.Today)
-                yield return new ValidationResult("Yapıldığı tarih gelecekte olamaz.",
-                    new[] { nameof(YapilmaTarihi) });
-
-            if (YapilmaTarihi.HasValue && SonrakiDozTarihi.HasValue &&
-                SonrakiDozTarihi.Value.Date <= YapilmaTarihi.Value.Date)
-                yield return new ValidationResult("Sonraki doz tarihi, yapıldığı tarihten sonra olmalıdır.",
-                    new[] { nameof(SonrakiDozTarihi) });
-        }
     }
 }
