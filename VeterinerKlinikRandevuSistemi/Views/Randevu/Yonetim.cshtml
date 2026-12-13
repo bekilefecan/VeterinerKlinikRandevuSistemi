@@ -1,0 +1,66 @@
+@model RandevuYonetim
+@{
+    ViewData["Title"] = "Randevu yönetimi";
+}
+<h1 class="mb-3">Randevu yönetimi</h1>
+<nav class="d-flex flex-wrap gap-2 mb-4" aria-label="Randevu durumu">
+    <a asp-action="Yonetim" class="btn btn-sm @(Model.Durum == null ? "btn-primary" : "btn-outline-primary")">Tümü</a>
+    @foreach (var durum in Html.GetEnumSelectList<RandevuDurumu>())
+    {
+        var secili = ((int?)Model.Durum)?.ToString() == durum.Value;
+        <a asp-action="Yonetim" asp-route-durum="@durum.Value"
+           class="btn btn-sm @(secili ? "btn-primary" : "btn-outline-primary")">@durum.Text</a>
+    }
+</nav>
+@if (Model.Kayitlar.Count == 0)
+{
+    <p class="text-muted">Bu listede randevu yok.</p>
+}
+@foreach (var r in Model.Kayitlar)
+{
+    <article class="card shadow-sm mb-3">
+        <div class="card-body">
+            <div class="row align-items-center g-3">
+                <div class="col-md-3">
+                    <div class="fw-semibold">@r.Baslangic.ToString("dd.MM.yyyy")</div>
+                    <div>@r.Baslangic.ToString("HH:mm") – @r.Bitis.ToString("HH:mm")</div>
+                    <partial name="_Durum" model="r.Durum" />
+                </div>
+                <div class="col-md">
+                    <h2 class="h5 mb-1">@r.Hayvan?.Ad (@r.Hayvan?.Tur) · @r.Hizmet?.Ad</h2>
+                    <div>Hayvan sahibi · @r.Hayvan?.Sahip?.Ad @r.Hayvan?.Sahip?.Soyad</div>
+                    <div class="text-muted">@r.Hizmet?.Klinik?.Ad · @r.Veteriner?.Kullanici?.Ad @r.Veteriner?.Kullanici?.Soyad</div>
+                </div>
+                <div class="col-md-auto">
+                    @if (r.Durum == RandevuDurumu.Bekliyor)
+                    {
+                        <div class="d-flex gap-2">
+                            <form asp-action="Onayla" asp-route-id="@r.Id" method="post">
+                                <button class="btn btn-primary">Onayla</button>
+                            </form>
+                            <form asp-action="Reddet" asp-route-id="@r.Id" method="post"
+                                  onsubmit="return confirm('Bu randevuyu reddetmek istiyor musunuz?')">
+                                <button class="btn btn-outline-danger">Reddet</button>
+                            </form>
+                        </div>
+                    }
+                    else if (r.Durum == RandevuDurumu.Onayli && Model.HekimHesabi == r.Veteriner!.KullaniciId)
+                    {
+                        if (r.Bitis <= Model.Simdi)
+                        {
+                            <a class="btn btn-primary" asp-action="Muayene" asp-route-id="@r.Id">Muayene notu ekle</a>
+                        }
+                        else
+                        {
+                            <small class="text-muted">Not girişi randevu bitiminde açılır.</small>
+                        }
+                    }
+                </div>
+            </div>
+            @if (r.MuayeneNotu != null)
+            {
+                <partial name="_MuayeneNotu" model="r.MuayeneNotu" />
+            }
+        </div>
+    </article>
+}

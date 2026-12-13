@@ -109,4 +109,31 @@ public class RandevuService(AppDbContext db, TimeProvider saat) : IRandevuServic
         await tx.CommitAsync();
         return new(kayit, null);
     }
+
+    public async Task<RandevuIslemi> KararVerAsync(int id, string kullaniciId, bool admin, bool onay)
+    {
+        var kayit = db.Randevular.Where(r => r.Id == id && (admin || r.Veteriner!.KullaniciId == kullaniciId));
+        var durum = onay ? RandevuDurumu.Onayli : RandevuDurumu.Reddedildi;
+
+        // İki kişi aynı anda karar verirse yalnızca ilk işlem bekleyen kaydı değiştirir.
+        var sayi = await kayit.Where(r => r.Durum == RandevuDurumu.Bekliyor)
+            .ExecuteUpdateAsync(s => s.SetProperty(r => r.Durum, durum));
+        if (sayi == 1) return RandevuIslemi.Basarili;
+        return await kayit.AnyAsync() ? RandevuIslemi.DurumDegisti : RandevuIslemi.Bulunamadi;
+    }
+
+    public async Task<RandevuIslemi> MuayeneyiTamamlaAsync(int id, string kullaniciId, string? not)
+    {
+        if (string.IsNullOrWhiteSpace(not) || not.Length > Randevu.NotSiniri)
+            return RandevuIslemi.GecersizNot;
+
+        var kayit = db.Randevular.Where(r => r.Id == id && r.Veteriner!.KullaniciId == kullaniciId);
+        var simdi = saat.GetLocalNow().DateTime;
+        var sayi = await kayit.Where(r => r.Durum == RandevuDurumu.Onayli && r.Bitis <= simdi)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(r => r.MuayeneNotu, not.Trim())
+                .SetProperty(r => r.Durum, RandevuDurumu.Tamamlandi));
+        if (sayi == 1) return RandevuIslemi.Basarili;
+        return await kayit.AnyAsync() ? RandevuIslemi.DurumDegisti : RandevuIslemi.Bulunamadi;
+    }
 }

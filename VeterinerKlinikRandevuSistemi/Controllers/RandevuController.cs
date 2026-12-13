@@ -10,27 +10,32 @@ using VeterinerKlinikRandevuSistemi.ViewModels;
 
 namespace VeterinerKlinikRandevuSistemi.Controllers;
 
-[Authorize(Roles = Roller.Uye)]
+[Authorize]
 [AutoValidateAntiforgeryToken]
 public class RandevuController(AppDbContext db, UserManager<ApplicationUser> users,
     IRandevuService servis, TimeProvider saat) : Controller
 {
-    private string SahipId => users.GetUserId(User)!;
+    private const string Yetkililer = Roller.Admin + "," + Roller.Veteriner;
+    private string KullaniciId => users.GetUserId(User)!;
 
-    public async Task<IActionResult> Index() => View(await db.Randevular.AsNoTracking()
-        .Where(r => r.Hayvan!.SahipId == SahipId)
+    private IQueryable<Randevu> Randevular => db.Randevular.AsNoTracking()
         .Include(r => r.Hayvan)
         .Include(r => r.Hizmet).ThenInclude(h => h!.Klinik)
-        .Include(r => r.Veteriner).ThenInclude(v => v!.Kullanici)
+        .Include(r => r.Veteriner).ThenInclude(v => v!.Kullanici);
+
+    [Authorize(Roles = Roller.Uye)]
+    public async Task<IActionResult> Index() => View(await Randevular
+        .Where(r => r.Hayvan!.SahipId == KullaniciId)
         .OrderByDescending(r => r.Baslangic).ToListAsync());
 
+    [Authorize(Roles = Roller.Uye)]
     [HttpGet]
     public async Task<IActionResult> Al(int? hayvanId, int? hizmetId, DateOnly? tarih)
     {
         var bugun = DateOnly.FromDateTime(saat.GetLocalNow().DateTime);
         var form = new RandevuForm {
             Bugun = bugun, Tarih = tarih ?? bugun, HayvanId = hayvanId, HizmetId = hizmetId,
-            Hayvanlar = await db.Hayvanlar.Where(h => h.SahipId == SahipId).OrderBy(h => h.Ad)
+            Hayvanlar = await db.Hayvanlar.Where(h => h.SahipId == KullaniciId).OrderBy(h => h.Ad)
                 .Select(h => new SelectListItem(h.Ad + " (" + h.Tur + ")", h.Id.ToString())).ToListAsync()
         };
         var hizmetler = await db.Hizmetler.OrderBy(h => h.Klinik!.Ad).ThenBy(h => h.Ad)
@@ -55,12 +60,13 @@ public class RandevuController(AppDbContext db, UserManager<ApplicationUser> use
         return View(form);
     }
 
+    [Authorize(Roles = Roller.Uye)]
     [HttpPost]
     public async Task<IActionResult> Al(int hayvanId, int hizmetId, DateOnly tarih, int veterinerId, TimeOnly? baslangic)
     {
         if (ModelState.IsValid && baslangic.HasValue)
         {
-            var sonuc = await servis.OlusturAsync(SahipId, hayvanId, veterinerId, hizmetId, tarih.ToDateTime(baslangic.Value));
+            var sonuc = await servis.OlusturAsync(KullaniciId, hayvanId, veterinerId, hizmetId, tarih.ToDateTime(baslangic.Value));
             if (sonuc.Kayit != null)
             {
                 TempData["Mesaj"] = "Randevunuz oluşturuldu ve onay bekliyor.";
@@ -73,5 +79,68 @@ public class RandevuController(AppDbContext db, UserManager<ApplicationUser> use
             TempData["RandevuHatasi"] = "Geçerli bir tarih ve başlangıç saati seçin.";
         }
         return RedirectToAction(nameof(Al), new { hayvanId, hizmetId, tarih = tarih.ToString("yyyy-MM-dd") });
+    }
+
+    [HttpGet, Authorize(Roles = Yetkililer)]
+    public async Task<IActionResult> Yonetim(RandevuDurumu? durum)
+    {
+        var sorgu = Randevular.Include(r => r.Hayvan).ThenInclude(h => h!.Sahip).AsQueryable();
+        if (!User.IsInRole(Roller.Admin))
+            sorgu = sorgu.Where(r => r.Veteriner!.KullaniciId == KullaniciId);
+        if (durum.HasValue)
+            sorgu = sorgu.Where(r => r.Durum == durum);
+
+        return View(new RandevuYonetim {
+            Durum = durum,
+            HekimHesabi = User.IsInRole(Roller.Veteriner) ? KullaniciId : null,
+            Simdi = saat.GetLocalNow().DateTime,
+            Kayitlar = await sorgu.OrderBy(r => r.Durum).ThenBy(r => r.Baslangic).ToListAsync()
+        });
+    }
+
+    [HttpPost, Authorize(Roles = Yetkililer)]
+    public Task<IActionResult> Onayla([FromRoute] int id) => KararVer(id, true);
+
+    [HttpPost, Authorize(Roles = Yetkililer)]
+    public Task<IActionResult> Reddet([FromRoute] int id) => KararVer(id, false);
+
+    private async Task<IActionResult> KararVer(int id, bool onay)
+    {
+        var sonuc = await servis.KararVerAsync(id, KullaniciId, User.IsInRole(Roller.Admin), onay);
+        if (sonuc == RandevuIslemi.Bulunamadi) return NotFound();
+        if (sonuc == RandevuIslemi.Basarili)
+            TempData["Mesaj"] = onay ? "Randevu onaylandı." : "Randevu reddedildi.";
+        else
+            TempData["Hata"] = "Bu randevu için daha önce karar verilmiş.";
+        return RedirectToAction(nameof(Yonetim));
+    }
+
+    [HttpGet, Authorize(Roles = Roller.Veteriner)]
+    public Task<IActionResult> Muayene(int id) => MuayeneFormu(id, new MuayeneForm());
+
+    private async Task<IActionResult> MuayeneFormu(int id, MuayeneForm form)
+    {
+        var kayit = await Randevular.SingleOrDefaultAsync(r => r.Id == id && r.Veteriner!.KullaniciId == KullaniciId);
+        if (kayit == null) return NotFound();
+        if (kayit.Durum != RandevuDurumu.Onayli || kayit.Bitis > saat.GetLocalNow().DateTime)
+        {
+            TempData["Hata"] = "Yalnızca süresi bitmiş, onaylı randevulara muayene notu eklenebilir.";
+            return RedirectToAction(nameof(Yonetim));
+        }
+        form.Randevu = kayit;
+        return View("Muayene", form);
+    }
+
+    [HttpPost, Authorize(Roles = Roller.Veteriner)]
+    public async Task<IActionResult> Muayene([FromRoute] int id, MuayeneForm form)
+    {
+        if (!ModelState.IsValid) return await MuayeneFormu(id, form);
+        var sonuc = await servis.MuayeneyiTamamlaAsync(id, KullaniciId, form.MuayeneNotu);
+        if (sonuc == RandevuIslemi.Bulunamadi) return NotFound();
+        if (sonuc == RandevuIslemi.Basarili)
+            TempData["Mesaj"] = "Muayene tamamlandı. Not hayvanın geçmişine eklendi.";
+        else
+            TempData["Hata"] = "Not kaydedilemedi. Randevunun durumunu ve saatini kontrol edin.";
+        return RedirectToAction(nameof(Yonetim));
     }
 }

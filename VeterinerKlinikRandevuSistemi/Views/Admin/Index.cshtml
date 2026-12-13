@@ -3,7 +3,10 @@
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h1 class="mb-0">Yönetim Paneli</h1>
-    <a class="btn btn-primary" asp-action="Kullanicilar">Kullanıcıları yönet</a>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-primary" asp-controller="Randevu" asp-action="Yonetim">Randevu yönetimi</a>
+        <a class="btn btn-primary" asp-action="Kullanicilar">Kullanıcıları yönet</a>
+    </div>
 </div>
 
 <h2 class="h5 text-muted mb-3">Kullanıcılar</h2>

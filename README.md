@@ -53,8 +53,8 @@ Toplam 20 commit: her kişi **10 commit**, hepsi **10 farklı günde** (günde e
 | 4 | Hizmet CRUD | Controller, view'lar, validation | ✅ |
 | 5 | Veteriner CRUD | Uzmanlık, verebildiği hizmetler, müsaitlik saatleri | ✅ |
 | 6 | `RandevuService` | Müsaitlik ve çakışma kontrolü (hizmet süresi dahil), uyarı mesajları | ✅ |
-| 7 | Randevu alma sayfası | Hayvan, hizmet ve hekim seçimi; fiyat ve süre kaydı | ⬜ |
-| 8 | Onay mekanizması | Bekliyor → Onaylı / Reddedildi; veteriner onayı; muayene notu | ⬜ |
+| 7 | Randevu alma sayfası | Hayvan, hizmet ve hekim seçimi; fiyat ve süre kaydı | ✅ |
+| 8 | Onay mekanizması | Bekliyor → Onaylı / Reddedildi, muayene notu ve tamamlanma | ✅ |
 | 9 | REST API | Hekim listesi, uygun hekimler, aşı geçmişi; DTO ve HTTP 200/201/400/404 | ⬜ |
 | 10 | Rapor API'si | Hizmet türüne göre randevu sayısı ve ciro (LINQ), API örnek istek/cevap | ⬜ |
 
@@ -82,11 +82,11 @@ Toplam 20 commit: her kişi **10 commit**, hepsi **10 farklı günde** (günde e
 7. Teslim tarihinden sonra repoda değişiklik yapılmaz.
 
 ## Yapılacaklar (genel kontrol listesi)
-- [ ] Tüm varlıklar için tam CRUD: Hizmet, Veteriner, Evcil Hayvan, Aşı Kaydı, Klinik tamam; **Randevu** (liste, detay, iptal/düzenleme, onay) bekliyor
-- [ ] Client + server validation (randevu alma sayfası eklenince o forma da)
+- [ ] Randevu için detay, iptal ve düzenleme işlemlerini tamamla.
+- [ ] Tüm formlarda istemci ve sunucu doğrulamasını gözden geçir.
 - [x] Admin paneli
 - [x] Kayıt / giriş
-- [ ] 3 rol ve doğru authorization (id değiştirerek başkasının verisine erişilememeli): hayvan, aşı, admin ve MCP tamam; randevu sayfaları bekliyor
+- [x] Üye kendi hayvanlarının randevularını, veteriner kendisine atanmış randevuları, admin tüm randevuları görebilir.
 - [x] Admin: `B241210081@sakarya.edu.tr` / şifre `sau`
 - [ ] REST API (LINQ, DTO, doğru HTTP kodları)
 - [x] MCP sunucusu, en az 3 araç (en az biri veri yazan)
@@ -175,10 +175,17 @@ erDiagram
         int SureDakika
         decimal Ucret
         int Durum
+        string MuayeneNotu
     }
 ```
 
 `Randevu` kaydı oluşturulduğu anda hizmetin süresini ve ücretini kopyalar; hizmet fiyatı sonradan değişse de eski randevunun ücreti değişmez.
+
+## Randevu onayı ve muayene geçmişi
+
+Admin veya randevunun atandığı veteriner, **Randevu yönetimi** ekranında bekleyen randevuyu onaylar ya da reddeder. Reddedilen saat yeniden uygun hale gelir.
+
+Onaylı randevunun bitiş saati geçince ilgili veteriner **Muayene notu ekle** seçeneğini kullanır. **Kaydet ve tamamla** ile randevu **Tamamlandı** durumuna geçer. Hayvan sahibi notu **Randevularım** ekranında ve hayvanın detayındaki **Muayene geçmişi** bölümünde okuyabilir.
 
 ## Yetkilendirme Özeti
 

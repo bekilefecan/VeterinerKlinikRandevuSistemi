@@ -1,8 +1,17 @@
+using System.ComponentModel.DataAnnotations;
 using Microsoft.EntityFrameworkCore;
 
 namespace VeterinerKlinikRandevuSistemi.Models;
 
-public enum RandevuDurumu { Bekliyor, Onayli, Reddedildi }
+public enum RandevuDurumu
+{
+    Bekliyor = 0,
+    [Display(Name = "Onaylı")]
+    Onayli = 1,
+    Reddedildi = 2,
+    [Display(Name = "Tamamlandı")]
+    Tamamlandi = 3
+}
 
 [Index(nameof(VeterinerId), nameof(Baslangic))]
 public class Randevu
@@ -20,4 +29,8 @@ public class Randevu
     public int SureDakika { get; set; }
     public decimal Ucret { get; set; }
     public RandevuDurumu Durum { get; set; } = RandevuDurumu.Bekliyor;
+
+    public const int NotSiniri = 2000;
+    [MaxLength(NotSiniri)]
+    public string? MuayeneNotu { get; set; }
 }
