@@ -13,4 +13,5 @@ public interface IRandevuService
     Task<RandevuSonucu> OlusturAsync(string sahipId, int hayvanId, int veterinerId, int hizmetId, DateTime baslangic);
     Task<RandevuIslemi> KararVerAsync(int id, string kullaniciId, bool admin, bool onay);
     Task<RandevuIslemi> MuayeneyiTamamlaAsync(int id, string kullaniciId, string? not);
+    Task<RandevuIslemi> IptalEtAsync(int id, string sahipId);
 }

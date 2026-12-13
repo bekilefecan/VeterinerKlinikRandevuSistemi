@@ -20,6 +20,7 @@ Her betik `GEÇTİ` / `KALDI` satırları yazar, sonda `KALAN HATA: 0` görünme
 | `tema_test.py` | Rol bazlı menü (anonim / üye / admin) |
 | `admin_test.py` | Admin paneli: sayılar, kullanıcı listesi, kilitleme, yetki |
 | `randevu_sahiplik_test.py` | Randevu: başkasının hayvanı, form kurcalama, çakışma, eşzamanlı iki istek |
+| `randevu_onay_iptal_test.py` | Randevu onay/ret (hekim sahipliği), muayene notu kuralları ve görünürlüğü, üye iptali ve saatin serbest kalması |
 | `mcp_test.py` | MCP yetkilendirme (401), anahtar yaşam döngüsü, aşı araçları, kullanıcı ayrımı |
 | `mcp_randevu_test.py` | MCP `uygun_saatler` ve `randevu_olustur` araçları |
 

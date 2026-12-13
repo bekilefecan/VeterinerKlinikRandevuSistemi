@@ -10,7 +10,9 @@ public enum RandevuDurumu
     Onayli = 1,
     Reddedildi = 2,
     [Display(Name = "Tamamlandı")]
-    Tamamlandi = 3
+    Tamamlandi = 3,
+    [Display(Name = "İptal edildi")]
+    Iptal = 4
 }
 
 [Index(nameof(VeterinerId), nameof(Baslangic))]

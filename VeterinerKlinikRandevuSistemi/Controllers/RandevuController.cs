@@ -81,6 +81,18 @@ public class RandevuController(AppDbContext db, UserManager<ApplicationUser> use
         return RedirectToAction(nameof(Al), new { hayvanId, hizmetId, tarih = tarih.ToString("yyyy-MM-dd") });
     }
 
+    [HttpPost, Authorize(Roles = Roller.Uye)]
+    public async Task<IActionResult> Iptal([FromRoute] int id)
+    {
+        var sonuc = await servis.IptalEtAsync(id, KullaniciId);
+        if (sonuc == RandevuIslemi.Bulunamadi) return NotFound();
+        if (sonuc == RandevuIslemi.Basarili)
+            TempData["Mesaj"] = "Randevunuz iptal edildi.";
+        else
+            TempData["Hata"] = "Bu randevu iptal edilemez: başlamış, tamamlanmış, reddedilmiş veya zaten iptal edilmiş.";
+        return RedirectToAction(nameof(Index));
+    }
+
     [HttpGet, Authorize(Roles = Yetkililer)]
     public async Task<IActionResult> Yonetim(RandevuDurumu? durum)
     {
