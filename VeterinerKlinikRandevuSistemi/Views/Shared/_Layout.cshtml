@@ -13,6 +13,7 @@
     @{
         // Menüde bulunulan sayfayı vurgulamak için
         var aktifController = ViewContext.RouteData.Values["controller"]?.ToString();
+        var yonetimde = aktifController == "Randevu" && ViewContext.RouteData.Values["action"]?.ToString() is "Yonetim" or "Muayene";
         string Aktif(string controller) => aktifController == controller ? "active" : "";
     }
     <header>
@@ -46,13 +47,19 @@
                                 <a class="nav-link @Aktif("Veteriner")" asp-controller="Veteriner" asp-action="Index">Veterinerler</a>
                             </li>
                         }
+                        @if (User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Veteriner))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @(yonetimde ? "active" : "")" asp-controller="Randevu" asp-action="Yonetim">Randevu yönetimi</a>
+                            </li>
+                        }
                         @if (User.IsInRole("Uye"))
                         {
                             <li class="nav-item">
                                 <a class="nav-link @Aktif("Hayvan")" asp-controller="Hayvan" asp-action="Index">Hayvanlarım</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link @Aktif("Randevu")" asp-controller="Randevu" asp-action="Index">Randevularım</a>
+                                <a class="nav-link @(yonetimde ? "" : Aktif("Randevu"))" asp-controller="Randevu" asp-action="Index">Randevularım</a>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link @Aktif("Asi")" asp-controller="Asi" asp-action="Index">Aşı Takvimi</a>

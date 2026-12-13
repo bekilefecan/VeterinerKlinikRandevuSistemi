@@ -57,7 +57,16 @@
         <div class="card h-100 shadow-sm ozellik-kart">
             <div class="card-body">
                 <div class="ozellik-ikon" aria-hidden="true">🩺</div>
-                <h2 class="h5 card-title">Muayene geçmişi</h2>
+                <h2 class="h5 card-title">
+                    @if (User.IsInRole(Roller.Uye) || User.Identity?.IsAuthenticated != true)
+                    {
+                        <a asp-controller="Hayvan" asp-action="Index" class="stretched-link">Muayene geçmişi</a>
+                    }
+                    else
+                    {
+                        <text>Muayene geçmişi</text>
+                    }
+                </h2>
                 <p class="card-text text-muted">Hekimin muayene notları hayvanınızın kaydında saklanır.</p>
             </div>
         </div>

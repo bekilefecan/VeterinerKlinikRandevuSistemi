@@ -15,7 +15,7 @@ namespace VeterinerKlinikRandevuSistemi.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
@@ -396,6 +396,10 @@ namespace VeterinerKlinikRandevuSistemi.Migrations
                     b.Property<int>("HizmetId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("MuayeneNotu")
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("SureDakika")
                         .HasColumnType("INTEGER");
 
@@ -583,7 +587,7 @@ namespace VeterinerKlinikRandevuSistemi.Migrations
             modelBuilder.Entity("VeterinerKlinikRandevuSistemi.Models.Randevu", b =>
                 {
                     b.HasOne("VeterinerKlinikRandevuSistemi.Models.Hayvan", "Hayvan")
-                        .WithMany()
+                        .WithMany("Randevular")
                         .HasForeignKey("HayvanId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -653,6 +657,8 @@ namespace VeterinerKlinikRandevuSistemi.Migrations
             modelBuilder.Entity("VeterinerKlinikRandevuSistemi.Models.Hayvan", b =>
                 {
                     b.Navigation("AsiKayitlari");
+
+                    b.Navigation("Randevular");
                 });
 
             modelBuilder.Entity("VeterinerKlinikRandevuSistemi.Models.Klinik", b =>

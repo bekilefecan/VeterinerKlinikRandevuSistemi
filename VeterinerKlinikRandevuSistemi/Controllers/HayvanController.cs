@@ -39,6 +39,11 @@ public class HayvanController(AppDbContext db, UserManager<ApplicationUser> user
     {
         var hayvan = await Benimkiler.AsNoTracking()
             .Include(h => h.AsiKayitlari)
+            .Include(h => h.Randevular.Where(r => r.Durum == RandevuDurumu.Tamamlandi))
+                .ThenInclude(r => r.Hizmet)
+            .Include(h => h.Randevular.Where(r => r.Durum == RandevuDurumu.Tamamlandi))
+                .ThenInclude(r => r.Veteriner).ThenInclude(v => v!.Kullanici)
+            .AsSplitQuery()
             .FirstOrDefaultAsync(h => h.Id == id);
 
         return hayvan == null ? NotFound() : View(hayvan);

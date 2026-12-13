@@ -41,5 +41,6 @@ namespace VeterinerKlinikRandevuSistemi.Models
         public ApplicationUser? Sahip { get; set; }
 
         public ICollection<AsiKaydi> AsiKayitlari { get; set; } = new List<AsiKaydi>();
+        public ICollection<Randevu> Randevular { get; set; } = new List<Randevu>();
     }
 }
