@@ -55,7 +55,7 @@ Toplam 20 commit: her kişi **10 commit**, hepsi **10 farklı günde** (günde e
 | 6 | `RandevuService` | Müsaitlik ve çakışma kontrolü (hizmet süresi dahil), uyarı mesajları | ✅ |
 | 7 | Randevu alma sayfası | Hayvan, hizmet ve hekim seçimi; fiyat ve süre kaydı | ✅ |
 | 8 | Onay mekanizması | Bekliyor → Onaylı / Reddedildi, muayene notu ve tamamlanma | ✅ |
-| 9 | REST API | Hekim listesi, uygun hekimler, aşı geçmişi; DTO ve HTTP 200/201/400/404 | ⬜ |
+| 9 | REST API | Hekim listesi, uygun hekimler, aşı geçmişi, DTO ve HTTP durum kodları | ✅ |
 | 10 | Rapor API'si | Hizmet türüne göre randevu sayısı ve ciro (LINQ), API örnek istek/cevap | ⬜ |
 
 ### Birlikte (her iki commit sayısına dahil)
@@ -88,7 +88,7 @@ Toplam 20 commit: her kişi **10 commit**, hepsi **10 farklı günde** (günde e
 - [x] Kayıt / giriş
 - [x] Üye kendi hayvanlarının randevularını, veteriner kendisine atanmış randevuları, admin tüm randevuları görebilir.
 - [x] Admin: `B241210081@sakarya.edu.tr` / şifre `sau`
-- [ ] REST API (LINQ, DTO, doğru HTTP kodları)
+- [x] REST API (LINQ, DTO, doğru HTTP kodları)
 - [x] MCP sunucusu, en az 3 araç (en az biri veri yazan)
 - [ ] README raporu (ER diyagramı ve MCP bölümü yazıldı; API bölümü, ekran görüntüleri ve arkadaşın bilgileri bekliyor): tanıtım, ER diyagramı, ekran görüntüleri, API uçları ve örnek istek/cevap, MCP araçları ve istemci ekran görüntüsü
 - [ ] **Güvenlik uyarısı (NU1902):** `Microsoft.AspNetCore.Identity.EntityFrameworkCore 10.0.15` için orta seviye açık bildiriliyor ([GHSA-47j5-f64q-w7xc](https://github.com/advisories/GHSA-47j5-f64q-w7xc)). Ortak `.csproj` olduğu için iki kişi anlaşıp tek küçük PR ile paket sürümleri güncellenecek.
@@ -192,6 +192,39 @@ Onaylı randevunun bitiş saati geçince ilgili veteriner **Muayene notu ekle** 
 - Roller: **Admin**, **Veteriner**, **Üye**. Kayıt olan herkes Üye olur.
 - Üye yalnızca kendi hayvanını, aşısını ve randevusunu görür. Sorgular `SahipId == giriş yapan kullanıcı` ile süzülür; başkasının kaydı `404` döner (varlığı bile belli olmaz). `SahipId` hiçbir formdan alınmaz, oturumdan okunur.
 - Tüm `POST` işlemleri antiforgery token ister; `Authorize(Roles = ...)` ile rol kontrolü yapılır.
+
+## REST API
+
+Uygulamaya giriş yaptıktan sonra aşağıdaki GET adreslerini aynı tarayıcıda açabilirsiniz. Oturumsuz istekler `401`, rolü yetersiz olanlar `403` alır. Aşı işlemleri yalnızca üyenin kendi hayvanları için geçerlidir.
+
+| Yöntem | Adres | Sonuç |
+|---|---|---|
+| GET | `/api/veterinerler` | Hekimler, uzmanlıkları ve sundukları hizmetler. Klinik filtresi için `?klinikId=1` eklenebilir. |
+| GET | `/api/veterinerler/uygun?hizmetId=1&tarih=2026-12-15` | Seçilen gün için uygun hekimler ve hizmetin başlayabileceği saat aralıkları. İki sınır da dahildir. |
+| GET | `/api/hayvanlar/1/asilar` | Aşı geçmişi ve her aşının son kaydına göre bekleyen dozlar. |
+| GET | `/api/hayvanlar/1/asilar/3` | Tek aşı kaydı. |
+| POST | `/api/hayvanlar/1/asilar` | Yeni aşı kaydı. Başarılı olursa `201 Created` ve kaydın adresini içeren `Location` başlığı döner. |
+
+Örnek aramada tarih olarak bugünü veya ilerideki bir günü, hizmet için hekim listesinden aldığınız kimliği kullanın. Örneğin 45 dakikalık bir hizmet için 10.00–10.45 arası doluysa `GET /api/veterinerler/uygun?hizmetId=1&tarih=2026-12-15` isteği şu yapıda bir `200 OK` yanıtı verebilir.
+
+```json
+[{
+  "id": 1,
+  "adSoyad": "Zeynep Kaya",
+  "saatler": [
+    { "ilkBaslangic": "09:00:00", "sonBaslangic": "09:15:00" },
+    { "ilkBaslangic": "10:45:00", "sonBaslangic": "11:15:00" }
+  ]
+}]
+```
+
+Aşı eklemek için oturum çereziyle birlikte sayfadaki `__RequestVerificationToken` alanının değerini `RequestVerificationToken` başlığında gönderin. Örnek `application/json` gövdesi aşağıdadır.
+
+```json
+{"asiAdi":"Karma","yapilmaTarihi":"2026-12-10","sonrakiDozTarihi":"2027-01-10"}
+```
+
+Eksik veya geçersiz parametreler `400`, bulunamayan hizmetler ve üyeye ait olmayan hayvan veya aşı kayıtları `404` döndürür.
 
 ## MCP Sunucusu
 
