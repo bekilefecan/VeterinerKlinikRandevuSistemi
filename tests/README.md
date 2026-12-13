@@ -1,0 +1,29 @@
+# Uçtan uca testler
+
+Çalışan uygulamaya HTTP ile istek atan Python betikleridir (yalnızca standart kütüphane, `pip install` gerekmez). Kayıt, giriş, yetki, form kurcalama ve MCP çağrılarını gerçek uygulama üzerinde dener. Test verisini `@test.com` uzantılı hesaplar ve `TestKlinik*` kliniklerle oluşturur, bitince siler.
+
+## Çalıştırma
+
+```bash
+# 1) Uygulamayı 5199 portunda başlatın (ayrı terminalde)
+cd VeterinerKlinikRandevuSistemi
+dotnet run --urls http://localhost:5199
+
+# 2) Repo kökünden, SQLite dosyasının yolunu vererek her betiği çalıştırın
+python3 -I tests/randevu_sahiplik_test.py "$PWD/VeterinerKlinikRandevuSistemi/veteriner.db"
+```
+
+Her betik `GEÇTİ` / `KALDI` satırları yazar, sonda `KALAN HATA: 0` görünmelidir.
+
+| Betik | Ne sınar |
+|---|---|
+| `tema_test.py` | Rol bazlı menü (anonim / üye / admin) |
+| `admin_test.py` | Admin paneli: sayılar, kullanıcı listesi, kilitleme, yetki |
+| `randevu_sahiplik_test.py` | Randevu: başkasının hayvanı, form kurcalama, çakışma, eşzamanlı iki istek |
+| `mcp_test.py` | MCP yetkilendirme (401), anahtar yaşam döngüsü, aşı araçları, kullanıcı ayrımı |
+| `mcp_randevu_test.py` | MCP `uygun_saatler` ve `randevu_olustur` araçları |
+
+## Notlar
+- Betikler veritabanına doğrudan SQLite ile veri ekler/siler; yalnızca **yerel geliştirme** veritabanında çalıştırın.
+- Hesaplar `@test.com` ile biten e-postalardır; bu uzantıyı gerçek hesaplar için kullanmayın.
+- Betikler adres olarak `http://localhost:5199` kullanır.
