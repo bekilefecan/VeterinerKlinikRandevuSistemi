@@ -120,5 +120,44 @@ kontrol('iptal edilen randevu listede "İptal edildi" görünür', 'İptal edild
 kontrol('iptal edilmiş randevuya hekim karar veremez', (post(hA,f'/Randevu/Onayla/{r4}'),durum(r4))[1]==4)
 post(ayse,'/Randevu/Al',hayvanId=pA,hizmetId=hz,tarih=G,veterinerId=vA,baslangic='11:00')
 kontrol('iptal edilen saat yeniden alınabilir (slot serbest kaldı)', q(f"select count(*) from Randevular where Baslangic like '{G} 11:00%' and Durum<>4")==[(1,)])
+
+print('-- Üye düzenleme ve silme')
+duzenle=f'/Randevu/Duzenle/{r1}'
+sil=f'/Randevu/Sil/{r1}'
+def zaman(i):
+    return q(f"select Baslangic,Bitis,SureDakika,Ucret,Durum from Randevular where Id={i}")
+ilk=zaman(r1)
+kontrol('randevu sahibi düzenleme formunu açabilir', ayse.req(duzenle)[0]==200)
+kontrol('başkasının düzenleme formu 404 döndürür', mehmet.req(duzenle)[0]==404)
+kontrol('başkasının randevusu düzenlenemez veya silinemez',
+        post(mehmet,duzenle,tarih=G,baslangic='09:00')[0]==404 and post(mehmet,sil)[0]==404 and zaman(r1)==ilk)
+kontrol('düzenleme ve silme POST talepleri token gerektirir',
+        ayse.req(duzenle,{'tarih':G,'baslangic':'09:00'})[0]==400 and ayse.req(sil,{})[0]==400)
+post(ayse,sil)
+kontrol('onaylı randevu doğrudan silinemez', zaman(r1)==ilk)
+post(ayse,duzenle,tarih=G,baslangic='10:00')
+kontrol('aynı saat seçilince mevcut onay korunur', zaman(r1)==ilk)
+post(ayse,duzenle,tarih=G,baslangic='10:45')
+kontrol('değişiklikte hizmet süresiyle çakışma engellenir', zaman(r1)==ilk)
+post(ayse,duzenle,tarih=d(-1),baslangic='09:00')
+kontrol('geçmiş tarihe taşınamaz', zaman(r1)==ilk)
+post(ayse,duzenle,tarih=G,baslangic='09:45')
+kontrol('randevu kendi eski saat aralığıyla çakışmaz',
+        zaman(r1)==[(f'{G} 09:45:00', f'{G} 10:15:00', 30, ilk[0][3], 0)], zaman(r1))
+q(f"update Hizmetler set SureDakika=120,Ucret='500.0' where Id={hz}")
+yeni_gun=d(9)
+fo=ayse.req(duzenle+'?tarih='+yeni_gun)
+kontrol('yeni günün müsaitliği düzenleme ekranında açılır', fo[0]==200 and 'Yeni başlangıç saati' in fo[1])
+ayse.post(duzenle,duzenle+'?tarih='+yeni_gun,tarih=yeni_gun,baslangic='11:30')
+kontrol('kimlik, eski ücret ve süre korunur, yeni saat yeniden onay bekler',
+        zaman(r1)==[(f'{yeni_gun} 11:30:00', f'{yeni_gun} 12:00:00', 30, ilk[0][3], 0)], zaman(r1))
+sil_get=ayse.req(sil)[0]
+kontrol('GET isteğiyle randevu silinmez', sil_get in (404, 405) and durum(r1)==0, sil_get)
+post(ayse,sil)
+kontrol('bekleyen randevu sahibi tarafından silinir', zaman(r1)==[])
+post(ayse,f'/Randevu/Sil/{r4}')
+kontrol('iptal edilmiş randevu sahibi tarafından silinir', zaman(r4)==[])
+post(ayse,f'/Randevu/Sil/{r3}')
+kontrol('tamamlanmış muayene ve not korunur', durum(r3)==3)
 for t in TEMIZ: q(t)
 print('KALAN HATA:',fail)

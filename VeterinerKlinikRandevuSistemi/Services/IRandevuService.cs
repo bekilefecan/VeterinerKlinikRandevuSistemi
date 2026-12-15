@@ -14,4 +14,7 @@ public interface IRandevuService
     Task<RandevuIslemi> KararVerAsync(int id, string kullaniciId, bool admin, bool onay);
     Task<RandevuIslemi> MuayeneyiTamamlaAsync(int id, string kullaniciId, string? not);
     Task<RandevuIslemi> IptalEtAsync(int id, string sahipId);
+    Task<List<UygunSaatAraligi>> RandevuIcinUygunSaatlerAsync(Randevu kayit, DateOnly tarih);
+    Task<RandevuSonucu> ZamanDegistirAsync(int id, string sahipId, DateTime baslangic);
+    Task<RandevuIslemi> SilAsync(int id, string sahipId);
 }

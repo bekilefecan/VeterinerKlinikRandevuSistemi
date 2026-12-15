@@ -82,7 +82,7 @@ Toplam 20 commit: her kişi **10 commit**, hepsi **10 farklı günde** (günde e
 7. Teslim tarihinden sonra repoda değişiklik yapılmaz.
 
 ## Yapılacaklar (genel kontrol listesi)
-- [x] Randevu için liste, onay/ret, muayene notu ve üye iptali (tarihi değiştirmek için randevu iptal edilip yeniden alınır)
+- [x] Randevu oluşturma, listeleme, tarih ve saat değiştirme, silme, iptal, onay/ret ve muayene notu
 - [ ] Tüm formlarda istemci ve sunucu doğrulamasını gözden geçir.
 - [x] Admin paneli
 - [x] Kayıt / giriş
@@ -186,6 +186,10 @@ erDiagram
 Admin veya randevunun atandığı veteriner, **Randevu yönetimi** ekranında bekleyen randevuyu onaylar ya da reddeder. Reddedilen saat yeniden uygun hale gelir.
 
 Onaylı randevunun bitiş saati geçince ilgili veteriner **Muayene notu ekle** seçeneğini kullanır. **Kaydet ve tamamla** ile randevu **Tamamlandı** durumuna geçer. Hayvan sahibi notu **Randevularım** ekranında ve hayvanın detayındaki **Muayene geçmişi** bölümünde okuyabilir.
+
+Üye, **Randevularım** sayfasından henüz başlamamış bekleyen veya onaylı randevusunun tarih ve saatini değiştirebilir. Seçilen saat, mevcut hekim ve kayıtlı hizmet süresiyle yeniden kontrol edilir. Tarih veya saat değişirse randevu yeniden onay bekler. Randevu numarası, hizmet ve kayıtlı ücret korunur.
+
+Üye, henüz başlamamış bekleyen veya iptal edilmiş kendi randevusunu kalıcı olarak silebilir. Onaylı bir randevuyu silmek için önce iptal etmek gerekir. Tamamlanan muayeneler ve muayene notları geçmişte kalır.
 
 ## Yetkilendirme Özeti
 
