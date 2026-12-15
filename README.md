@@ -90,7 +90,7 @@ Toplam 20 commit: her kişi **10 commit**, hepsi **10 farklı günde** (günde e
 - [x] Admin: `B241210081@sakarya.edu.tr` / şifre `sau`
 - [x] REST API (LINQ, DTO, doğru HTTP kodları)
 - [x] MCP sunucusu, en az 3 araç (en az biri veri yazan)
-- [ ] README raporu (ER diyagramı ve MCP bölümü yazıldı; API bölümü, ekran görüntüleri ve arkadaşın bilgileri bekliyor): tanıtım, ER diyagramı, ekran görüntüleri, API uçları ve örnek istek/cevap, MCP araçları ve istemci ekran görüntüsü
+- [ ] README raporu (ER diyagramı, MCP ve REST API bölümleri, ekran görüntüleri ve öğrenci bilgileri yazıldı; rapor API'sinin uçları ve örnek cevabı bekliyor): tanıtım, ER diyagramı, ekran görüntüleri, API uçları ve örnek istek/cevap, MCP araçları ve istemci ekran görüntüsü
 - [x] **Güvenlik uyarısı (NU1902):** `Microsoft.AspNetCore.Identity.EntityFrameworkCore 10.0.15` için bildirilen açık ([GHSA-47j5-f64q-w7xc](https://github.com/advisories/GHSA-47j5-f64q-w7xc)) paketler 10.0.16'ya güncellenerek giderildi.
 - [ ] SABİS'e 3 satırlık `.txt` yüklemesi (numara, ad soyad, GitHub adresi), her öğrenci kendi dosyasını yükler
 
@@ -190,9 +190,9 @@ Onaylı randevunun bitiş saati geçince ilgili veteriner **Muayene notu ekle** 
 ## Yetkilendirme Özeti
 
 - Roller: **Admin**, **Veteriner**, **Üye**. Kayıt olan herkes Üye olur.
-- Üye yalnızca kendi hayvanını, aşısını ve randevusunu görür; randevuyu yalnızca kendisi iptal edebilir (başlamamış, bekleyen veya onaylı randevu; saat hemen serbest kalır).
+- Üye yalnızca kendi hayvanını, aşısını ve randevusunu görür. Sorgular `SahipId == giriş yapan kullanıcı` ile süzülür; başkasının kaydı `404` döner (varlığı bile belli olmaz). `SahipId` hiçbir formdan alınmaz, oturumdan okunur. Randevuyu yalnızca sahibi iptal edebilir (başlamamış, bekleyen veya onaylı randevu; saat hemen serbest kalır).
 - Veteriner yalnızca **kendisine atanmış** randevuları görür, onaylar, reddeder ve muayene notu girer; başkasının randevusu `404` döner. Admin tüm randevulara karar verebilir ama muayene notu giremez. Karar tek `UPDATE` ile verildiği için aynı anda gelen iki istekten yalnızca biri etkili olur.
-- Randevu durumları: Bekliyor, Onaylı, Reddedildi, Tamamlandı, İptal edildi. Sorgular `SahipId == giriş yapan kullanıcı` ile süzülür; başkasının kaydı `404` döner (varlığı bile belli olmaz). `SahipId` hiçbir formdan alınmaz, oturumdan okunur.
+- Randevu durumları: Bekliyor, Onaylı, Reddedildi, Tamamlandı, İptal edildi.
 - Tüm `POST` işlemleri antiforgery token ister; `Authorize(Roles = ...)` ile rol kontrolü yapılır.
 
 ## REST API
