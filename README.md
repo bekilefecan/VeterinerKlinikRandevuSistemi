@@ -346,7 +346,7 @@ Diğer araç: `hayvanlarim` → [ekran görüntüsü](docs/ekran-goruntuleri/19-
 
 ## Uygulama Ekran Görüntüleri
 
-Ekran görüntüleri, örnek verilerle doldurulmuş ayrı bir demo veritabanından alınmıştır.
+Arayüz, kullanıcıya **PatiRota** adıyla gösterilir (Bootstrap 5 üzerine özel tema, Manrope yazı tipi). Ekran görüntüleri, örnek verilerle doldurulmuş ayrı bir demo veritabanından alınmıştır; görüntülerdeki MCP anahtarı bu geçici veritabanına aittir.
 
 ### Kayıt, giriş ve doğrulama
 
