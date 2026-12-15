@@ -22,7 +22,7 @@ adm.post('/Hesap/Giris','/Hesap/Giris',Email='B241210081@sakarya.edu.tr',Sifre='
 m=menu(anon.req('/')[1]); kontrol('anonim menü',m==['Ana Sayfa'],m)
 m=menu(uye.req('/')[1]); kontrol('üye menü',m==['Ana Sayfa','Hayvanlarım','Randevularım','Aşı Takvimi','Asistan Erişimi'],m)
 m=menu(adm.req('/')[1]); kontrol('admin menü',m==['Ana Sayfa','Yönetim Paneli','Klinikler','Hizmetler','Veterinerler','Randevu yönetimi'],m)
-b=anon.req('/')[1]; kontrol('anonim: Üye Ol / Giriş Yap',('Üye Ol' in html.unescape(b)) and ('Giriş Yap' in html.unescape(b)))
+b=anon.req('/')[1]; kontrol('anonim: Üye ol / Giriş yap',('Üye ol' in html.unescape(b)) and ('Giriş yap' in html.unescape(b)))
 b=html.unescape(uye.req('/')[1]); kontrol('üye: rozet + çıkış','>Üye<' in b and 'Çıkış' in b and 'Merhaba, Ayse' in b)
 b=html.unescape(adm.req('/')[1]); kontrol('admin rozeti','>Admin<' in b)
 kontrol('aktif sayfa vurgusu','nav-link active" href="/Hayvan"' in uye.req('/Hayvan')[1])

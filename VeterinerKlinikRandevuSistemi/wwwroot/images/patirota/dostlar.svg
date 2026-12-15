@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" fill="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="catFur" x1="110" y1="150" x2="220" y2="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFB25B"/>
+      <stop offset="100%" stop-color="#E67A2E"/>
+    </linearGradient>
+    <linearGradient id="dogBlack" x1="330" y1="80" x2="540" y2="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2D2F3B"/>
+      <stop offset="100%" stop-color="#14151C"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Orange Tabby Kitten (left, gazing up right) -->
+  <g>
+    <!-- Body / Chest -->
+    <path d="M58 340C68 272 108 242 162 242C216 242 254 274 264 340H58Z" fill="url(#catFur)"/>
+    <path d="M126 340C130 295 145 274 164 274C183 274 198 295 202 340H126Z" fill="#FFF1E0"/>
+    <!-- Ears -->
+    <path d="M88 188L72 114L136 146Z" fill="#EE8635"/>
+    <path d="M94 176L84 128L124 148Z" fill="#FFC5A1"/>
+    <path d="M188 144L236 106L230 184Z" fill="#EE8635"/>
+    <path d="M194 146L225 120L220 172Z" fill="#FFC5A1"/>
+    <!-- Head -->
+    <ellipse cx="160" cy="198" rx="76" ry="66" fill="url(#catFur)"/>
+    <!-- Tabby stripes -->
+    <path d="M148 138L152 158M164 136L164 156M180 140L176 158" stroke="#C85D16" stroke-width="6" stroke-linecap="round"/>
+    <!-- Muzzle -->
+    <ellipse cx="166" cy="218" rx="34" ry="24" fill="#FFF3E6"/>
+    <!-- Eyes looking up-right -->
+    <circle cx="136" cy="184" r="13" fill="#FFFFFF"/>
+    <circle cx="140" cy="181" r="8.5" fill="#6DA34D"/>
+    <circle cx="142" cy="180" r="4.5" fill="#14151C"/>
+    <circle cx="144" cy="177" r="2.2" fill="#FFFFFF"/>
+    <circle cx="192" cy="182" r="13" fill="#FFFFFF"/>
+    <circle cx="196" cy="179" r="8.5" fill="#6DA34D"/>
+    <circle cx="198" cy="178" r="4.5" fill="#14151C"/>
+    <circle cx="200" cy="175" r="2.2" fill="#FFFFFF"/>
+    <!-- Nose & Smile -->
+    <path d="M161 208H173L167 215Z" fill="#F28C8C"/>
+    <path d="M156 220C160 225 165 224 167 219C169 224 174 225 178 220" stroke="#9E5734" stroke-width="3" stroke-linecap="round"/>
+    <!-- Whiskers -->
+    <path d="M112 206L74 200M112 216L74 220M212 204L248 196M212 214L248 218" stroke="#FFF4E8" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+  </g>
+
+  <!-- Border Collie (right, slight head tilt, happy expression) -->
+  <g>
+    <!-- Shoulders & White Chest Ruff -->
+    <path d="M270 340C286 242 350 202 444 202C538 202 602 246 618 340H270Z" fill="url(#dogBlack)"/>
+    <path d="M352 340C362 268 396 228 444 228C492 228 526 268 536 340H352Z" fill="#FFFFFF"/>
+    <!-- Floppy Ears -->
+    <path d="M348 118C316 96 286 116 292 158C296 184 320 186 338 164Z" fill="#1D1F28"/>
+    <path d="M518 100C556 80 584 106 574 148C568 174 544 176 528 152Z" fill="#1D1F28"/>
+    <!-- Head -->
+    <g transform="rotate(-6 438 148)">
+      <ellipse cx="438" cy="148" rx="92" ry="82" fill="url(#dogBlack)"/>
+      <!-- White Blaze & Muzzle -->
+      <path d="M424 72C434 72 446 72 452 72L448 136C478 140 498 162 498 188C498 216 472 232 438 232C404 232 378 216 378 188C378 162 398 140 428 136Z" fill="#FFFFFF"/>
+      <!-- Warm Brown Eyebrow Dots -->
+      <ellipse cx="395" cy="122" rx="10" ry="6" transform="rotate(-12 395 122)" fill="#C98A55"/>
+      <ellipse cx="481" cy="122" rx="10" ry="6" transform="rotate(12 481 122)" fill="#C98A55"/>
+      <!-- Eyes -->
+      <circle cx="400" cy="142" r="12" fill="#5A3820"/>
+      <circle cx="402" cy="140" r="6.5" fill="#14151C"/>
+      <circle cx="405" cy="137" r="3" fill="#FFFFFF"/>
+      <circle cx="476" cy="142" r="12" fill="#5A3820"/>
+      <circle cx="478" cy="140" r="6.5" fill="#14151C"/>
+      <circle cx="481" cy="137" r="3" fill="#FFFFFF"/>
+      <!-- Nose -->
+      <ellipse cx="438" cy="176" rx="19" ry="13" fill="#191B24"/>
+      <ellipse cx="434" cy="172" rx="5" ry="2.5" fill="#555A70"/>
+      <!-- Happy Open Mouth & Tongue -->
+      <path d="M406 192C418 206 458 206 470 192C466 218 452 228 438 228C424 228 410 218 406 192Z" fill="#2A1D24"/>
+      <path d="M424 202C424 218 430 232 438 232C446 232 452 218 452 202Z" fill="#FF7C91"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 220" fill="none" aria-hidden="true">
+  <defs>
+    <filter id="folderShadow" x="-15%" y="-10%" width="135%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#0B126E" flood-opacity="0.24"/>
+    </filter>
+    <linearGradient id="backTab" x1="30" y1="30" x2="205" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2736FF"/>
+      <stop offset="100%" stop-color="#0E14CC"/>
+    </linearGradient>
+    <linearGradient id="frontFlap" x1="35" y1="75" x2="205" y2="195" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2E3EFF"/>
+      <stop offset="55%" stop-color="#1015F5"/>
+      <stop offset="100%" stop-color="#0B0FC2"/>
+    </linearGradient>
+  </defs>
+
+  <g transform="rotate(-6 120 115)" filter="url(#folderShadow)">
+    <!-- Back Folder Tab -->
+    <path d="M30 62C30 47.6406 41.6406 36 56 36H94C102.5 36 108.5 40 113 46.5L119 55H188C201.255 55 212 65.7452 212 79V162C212 176.359 200.359 188 186 188H56C41.6406 188 30 176.359 30 162V62Z" fill="url(#backTab)"/>
+
+    <!-- White Papers Inside -->
+    <rect x="46" y="48" width="146" height="68" rx="14" transform="rotate(-2 119 82)" fill="#E7ECFF"/>
+    <rect x="48" y="56" width="148" height="72" rx="14" fill="#FFFFFF"/>
+
+    <!-- Front Folder Flap -->
+    <rect x="28" y="76" width="184" height="114" rx="28" fill="url(#frontFlap)"/>
+    <!-- Subtle Top Rim Highlight -->
+    <path d="M46 81H194" stroke="#6E7AFF" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
+
+    <!-- Raised White Paw Emblem Centered -->
+    <g fill="#FFFFFF">
+      <ellipse cx="98" cy="119" rx="7" ry="9.5" transform="rotate(-16 98 119)"/>
+      <ellipse cx="113" cy="109" rx="6.5" ry="9" transform="rotate(-4 113 109)"/>
+      <ellipse cx="129" cy="110" rx="6.5" ry="9" transform="rotate(8 129 110)"/>
+      <ellipse cx="143" cy="121" rx="7" ry="9.5" transform="rotate(20 143 121)"/>
+      <path d="M100 142C100 131.5 109 124 120 124C131 124 140 131.5 140 142C140 151.5 132.5 158.5 120 158.5C107.5 158.5 100 151.5 100 142Z"/>
+    </g>
+  </g>
+</svg>

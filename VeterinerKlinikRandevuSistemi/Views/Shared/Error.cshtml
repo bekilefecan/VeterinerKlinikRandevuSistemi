@@ -3,14 +3,16 @@
     ViewData["Title"] = "Hata";
 }
 
-<div class="text-center py-5">
-    <h1 class="display-6 text-danger">Bir hata oluştu</h1>
-    <p class="text-muted">İsteğiniz işlenirken beklenmeyen bir sorun çıktı. Lütfen daha sonra tekrar deneyin.</p>
+<div class="card pr-card-lilac text-center p-5 my-4 mx-auto" style="max-width: 560px;">
+    <h1 class="h2 text-danger mb-2">Bir hata oluştu</h1>
+    <p class="text-muted mb-3">İsteğiniz işlenirken beklenmeyen bir sorun çıktı. Lütfen daha sonra tekrar deneyin.</p>
 
     @if (Model.ShowRequestId)
     {
-        <p class="small text-muted">Destek için hata kodu: <code>@Model.RequestId</code></p>
+        <p class="small text-muted mb-4">Destek için hata kodu: <code>@Model.RequestId</code></p>
     }
 
-    <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Ana sayfaya dön</a>
+    <div>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Ana sayfaya dön</a>
+    </div>
 </div>
