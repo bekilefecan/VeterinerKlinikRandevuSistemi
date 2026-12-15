@@ -12,7 +12,7 @@
 ASP.NET Core MVC ile geliştirilen bir veteriner kliniği randevu ve hasta takip sistemidir. Sistem; klinik hizmetlerini, veteriner hekimleri ve müsaitlik saatlerini, evcil hayvanların aşı ve muayene geçmişini ve hayvan sahiplerinin randevularını yönetir. Uygulama ayrıca bir yapay zekâ asistanının çağırabileceği **MCP (Model Context Protocol)** sunucusu içerir.
 
 ### Teknolojiler
-ASP.NET Core MVC (.NET 10), C#, Entity Framework Core (Code First, Migration), LINQ, ASP.NET Core Identity, ModelContextProtocol.AspNetCore, SQL Server / PostgreSQL / SQLite (karar verilecek), Bootstrap 5, HTML5, CSS3, JavaScript, jQuery.
+ASP.NET Core MVC (.NET 10), C#, Entity Framework Core (Code First, Migration), LINQ, ASP.NET Core Identity, ModelContextProtocol.AspNetCore,SQLite, Bootstrap 5, HTML5, CSS3, JavaScript, jQuery.
 
 ### Roller
 - **Admin:** her şeyi yönetir, randevuları onaylar/reddeder.
