@@ -8,8 +8,10 @@
 
 <div class="row justify-content-center">
     <div class="col-lg-9">
-        <h1>Asistan Erişimi (MCP)</h1>
-        <p class="text-muted">
+        <div class="pr-page-head">
+            <h1>Asistan Erişimi (MCP)</h1>
+        </div>
+        <p class="text-muted mb-4">
             Bir yapay zekâ asistanını (Claude Desktop, VS Code, MCP Inspector) hesabınıza bağlayın.
             Asistan, örneğin <em>“Pamuk'un bir sonraki aşısı ne zaman?”</em> sorusunun cevabını doğrudan buradan alır.
             Asistan <strong>yalnızca sizin</strong> hayvan, aşı ve randevu bilgilerinizi görebilir.
@@ -17,34 +19,36 @@
 
         @if (yeniAnahtar != null)
         {
-            <div class="alert alert-warning">
+            <div class="alert alert-warning rounded-4 mb-4">
                 <h2 class="h5">Anahtarınız oluşturuldu</h2>
                 <p class="mb-2">Bu anahtar <strong>sadece şimdi bir kez</strong> gösterilir. Kopyalayıp güvenli bir yere kaydedin; kimseyle paylaşmayın.</p>
                 <div class="input-group">
                     <input id="mcpAnahtar" class="form-control font-monospace" value="@yeniAnahtar" readonly />
-                    <button class="btn btn-outline-secondary" type="button"
+                    <button class="btn pr-btn-ink" type="button"
                             onclick="navigator.clipboard.writeText(document.getElementById('mcpAnahtar').value); this.textContent='Kopyalandı';">Kopyala</button>
                 </div>
             </div>
         }
 
-        <div class="card shadow-sm mb-4">
-            <div class="card-body">
-                <h2 class="h5">Anahtar durumu</h2>
+        <div class="card pr-card-lilac mb-4">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3">Anahtar durumu</h2>
                 @if (anahtarVar)
                 {
-                    <p><span class="badge text-bg-success">Etkin</span> Hesabınız için bir MCP anahtarı var.</p>
-                    <form asp-action="McpAnahtariOlustur" method="post" class="d-inline">
-                        <button type="submit" class="btn btn-outline-primary">Yeni anahtar oluştur</button>
-                    </form>
-                    <form asp-action="McpAnahtariIptal" method="post" class="d-inline">
-                        <button type="submit" class="btn btn-outline-danger">Anahtarı iptal et</button>
-                    </form>
-                    <p class="small text-muted mt-2 mb-0">Yeni anahtar oluşturunca eskisi hemen geçersiz olur.</p>
+                    <p><span class="badge pr-badge-lime me-1">Etkin</span> Hesabınız için bir MCP anahtarı var.</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <form asp-action="McpAnahtariOlustur" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-primary">Yeni anahtar oluştur</button>
+                        </form>
+                        <form asp-action="McpAnahtariIptal" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-outline-danger">Anahtarı iptal et</button>
+                        </form>
+                    </div>
+                    <p class="small text-muted mt-3 mb-0">Yeni anahtar oluşturunca eskisi hemen geçersiz olur.</p>
                 }
                 else
                 {
-                    <p><span class="badge text-bg-secondary">Yok</span> Henüz bir MCP anahtarınız yok.</p>
+                    <p><span class="badge text-bg-secondary me-1">Yok</span> Henüz bir MCP anahtarınız yok.</p>
                     <form asp-action="McpAnahtariOlustur" method="post">
                         <button type="submit" class="btn btn-primary">Anahtar oluştur</button>
                     </form>
@@ -52,25 +56,33 @@
             </div>
         </div>
 
-        <h2 class="h5">Bağlantı bilgileri</h2>
-        <dl class="row">
-            <dt class="col-sm-3">Adres</dt><dd class="col-sm-9"><code>@mcpAdresi</code></dd>
-            <dt class="col-sm-3">Taşıma</dt><dd class="col-sm-9">Streamable HTTP</dd>
-            <dt class="col-sm-3">Başlık</dt><dd class="col-sm-9"><code>Authorization: Bearer @gosterilenAnahtar</code></dd>
-        </dl>
+        <div class="card mb-4">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3">Bağlantı bilgileri</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-3">Adres</dt><dd class="col-sm-9"><code>@mcpAdresi</code></dd>
+                    <dt class="col-sm-3">Taşıma</dt><dd class="col-sm-9">Streamable HTTP</dd>
+                    <dt class="col-sm-3">Başlık</dt><dd class="col-sm-9 mb-0"><code>Authorization: Bearer @gosterilenAnahtar</code></dd>
+                </dl>
+            </div>
+        </div>
 
-        <h3 class="h6">MCP Inspector ile deneme</h3>
-        <pre class="bg-light border rounded p-3 small">npx @@modelcontextprotocol/inspector</pre>
-        <p class="small text-muted">Açılan sayfada <em>Transport Type</em>: Streamable HTTP, <em>URL</em>: <code>@mcpAdresi</code>,
-            <em>Authentication</em> bölümünde başlık adı <code>Authorization</code>, değeri <code>Bearer @gosterilenAnahtar</code>.</p>
+        <div class="card">
+            <div class="card-body p-4">
+                <h3 class="h6 mb-2">MCP Inspector ile deneme</h3>
+                <pre class="bg-light border rounded-4 p-3 small">npx @@modelcontextprotocol/inspector</pre>
+                <p class="small text-muted mb-3">Açılan sayfada <em>Transport Type</em>: Streamable HTTP, <em>URL</em>: <code>@mcpAdresi</code>,
+                    <em>Authentication</em> bölümünde başlık adı <code>Authorization</code>, değeri <code>Bearer @gosterilenAnahtar</code>.</p>
 
-        <h3 class="h6">Araçlar</h3>
-        <ul>
-            <li><code>hayvanlarim</code> — kayıtlı hayvanlarınızı listeler</li>
-            <li><code>asi_takvimi(hayvanAdi)</code> — geçmiş ve yaklaşan aşılar</li>
-            <li><code>asi_kaydi_ekle(hayvanAdi, asiAdi, yapilmaTarihi, sonrakiDozTarihi?)</code> — aşı kaydı ekler</li>
-            <li><code>uygun_saatler(hizmetAdi, tarih, klinikAdi?)</code> — bir hizmet için o günün uygun randevu saatleri</li>
-            <li><code>randevu_olustur(hayvanAdi, hizmetId, veterinerId, baslangic)</code> — randevu oluşturur</li>
-        </ul>
+                <h3 class="h6 mb-2">Araçlar</h3>
+                <ul class="mb-0">
+                    <li><code>hayvanlarim</code> — kayıtlı hayvanlarınızı listeler</li>
+                    <li><code>asi_takvimi(hayvanAdi)</code> — geçmiş ve yaklaşan aşılar</li>
+                    <li><code>asi_kaydi_ekle(hayvanAdi, asiAdi, yapilmaTarihi, sonrakiDozTarihi?)</code> — aşı kaydı ekler</li>
+                    <li><code>uygun_saatler(hizmetAdi, tarih, klinikAdi?)</code> — bir hizmet için o günün uygun randevu saatleri</li>
+                    <li><code>randevu_olustur(hayvanAdi, hizmetId, veterinerId, baslangic)</code> — randevu oluşturur</li>
+                </ul>
+            </div>
+        </div>
     </div>
 </div>
