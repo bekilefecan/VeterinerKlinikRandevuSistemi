@@ -1,14 +1,17 @@
 @model IEnumerable<Hayvan>
 @{ ViewData["Title"] = "Hayvanlarım"; }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
+<div class="pr-page-head">
     <h1>Hayvanlarım</h1>
     <a class="btn btn-primary" asp-action="Ekle">Hayvan ekle</a>
 </div>
 
 @if (!Model.Any())
 {
-    <div class="alert alert-info">Henüz kayıtlı bir hayvanınız yok. Randevu alabilmek için önce hayvanınızı ekleyin.</div>
+    <div class="card pr-card-lilac p-4">
+        <p class="mb-3">Henüz kayıtlı bir hayvanınız yok. Randevu alabilmek için önce hayvanınızı ekleyin.</p>
+        <div><a class="btn btn-primary" asp-action="Ekle">İlk hayvanını ekle</a></div>
+    </div>
 }
 else
 {
@@ -16,23 +19,42 @@ else
         @foreach (var hayvan in Model)
         {
             <div class="col">
-                <div class="card h-100 shadow-sm">
+                <article class="card h-100">
                     @if (!string.IsNullOrEmpty(hayvan.FotografYolu))
                     {
-                        <img src="@hayvan.FotografYolu" class="card-img-top" alt="@hayvan.Ad" style="height:180px;object-fit:cover" />
+                        <img src="@hayvan.FotografYolu" class="pr-pet-thumb" alt="@hayvan.Ad" />
                     }
-                    <div class="card-body">
-                        <h2 class="h5 card-title">@hayvan.Ad</h2>
-                        <p class="card-text text-muted mb-1">@hayvan.Tur@(string.IsNullOrEmpty(hayvan.Irk) ? "" : " · " + hayvan.Irk)</p>
-                        <p class="card-text mb-1">@hayvan.Kilo.ToString("0.##") kg · @hayvan.DogumTarihi.ToString("dd.MM.yyyy")</p>
-                        <p class="card-text small text-muted">@hayvan.AsiKayitlari.Count aşı kaydı</p>
+                    else
+                    {
+                        <div class="pr-pet-placeholder" aria-hidden="true">
+                            <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
+                                <ellipse cx="16" cy="24" rx="5.5" ry="7" transform="rotate(-18 16 24)" fill="currentColor" opacity="0.85"/>
+                                <ellipse cx="27.5" cy="14.5" rx="5.2" ry="7" transform="rotate(-5 27.5 14.5)" fill="currentColor" opacity="0.85"/>
+                                <ellipse cx="40.5" cy="16" rx="5.2" ry="7" transform="rotate(10 40.5 16)" fill="currentColor" opacity="0.85"/>
+                                <ellipse cx="50" cy="27.5" rx="5.5" ry="7" transform="rotate(24 50 27.5)" fill="currentColor" opacity="0.85"/>
+                                <path d="M16.5 41.5C16.5 32.8 23.8 26.5 32.5 26.5C41.2 26.5 48.5 32.8 48.5 41.5C48.5 49.2 42.5 55.5 32.5 55.5C22.5 55.5 16.5 49.2 16.5 41.5Z" fill="currentColor"/>
+                            </svg>
+                            <span class="small">@hayvan.Tur</span>
+                        </div>
+                    }
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <h2 class="h4 mb-0">@hayvan.Ad</h2>
+                            <span class="badge pr-badge-lilac">@hayvan.Tur</span>
+                        </div>
+                        @if (!string.IsNullOrEmpty(hayvan.Irk))
+                        {
+                            <p class="text-muted mb-1">@hayvan.Irk</p>
+                        }
+                        <p class="mb-2">@hayvan.Kilo.ToString("0.##") kg · @hayvan.DogumTarihi.ToString("dd.MM.yyyy")</p>
+                        <p class="small text-muted mb-0">@hayvan.AsiKayitlari.Count aşı kaydı</p>
                     </div>
-                    <div class="card-footer bg-white">
-                        <a asp-action="Detay" asp-route-id="@hayvan.Id">Detay</a>
-                        <a class="ms-3" asp-action="Duzenle" asp-route-id="@hayvan.Id">Düzenle</a>
-                        <a class="ms-3 text-danger" asp-action="Sil" asp-route-id="@hayvan.Id">Sil</a>
+                    <div class="card-footer bg-white px-4 py-3 d-flex flex-wrap gap-3">
+                        <a class="fw-bold text-decoration-none" asp-action="Detay" asp-route-id="@hayvan.Id">Detay &amp; Muayene</a>
+                        <a class="text-decoration-none" asp-action="Duzenle" asp-route-id="@hayvan.Id">Düzenle</a>
+                        <a class="ms-auto text-danger text-decoration-none" asp-action="Sil" asp-route-id="@hayvan.Id">Sil</a>
                     </div>
-                </div>
+                </article>
             </div>
         }
     </div>

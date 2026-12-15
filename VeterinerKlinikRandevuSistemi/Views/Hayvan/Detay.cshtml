@@ -1,75 +1,99 @@
 @model Hayvan
 @{ ViewData["Title"] = Model.Ad; }
 
-<div class="row">
-    <div class="col-md-4 mb-3">
-        @if (!string.IsNullOrEmpty(Model.FotografYolu))
-        {
-            <img src="@Model.FotografYolu" class="img-fluid rounded shadow-sm" alt="@Model.Ad" />
-        }
-        else
-        {
-            <div class="bg-light border rounded d-flex align-items-center justify-content-center text-muted" style="height:200px">Fotoğraf yok</div>
-        }
-    </div>
-    <div class="col-md-8">
-        <h1>@Model.Ad</h1>
-        <dl class="row">
-            <dt class="col-sm-3">Tür</dt><dd class="col-sm-9">@Model.Tur</dd>
-            <dt class="col-sm-3">Irk</dt><dd class="col-sm-9">@(string.IsNullOrEmpty(Model.Irk) ? "-" : Model.Irk)</dd>
-            <dt class="col-sm-3">Doğum tarihi</dt><dd class="col-sm-9">@Model.DogumTarihi.ToString("dd.MM.yyyy")</dd>
-            <dt class="col-sm-3">Kilo</dt><dd class="col-sm-9">@Model.Kilo.ToString("0.##") kg</dd>
-        </dl>
-        <a class="btn btn-outline-primary" asp-action="Duzenle" asp-route-id="@Model.Id">Düzenle</a>
-        <a class="btn btn-outline-danger" asp-action="Sil" asp-route-id="@Model.Id">Sil</a>
-        <a class="btn btn-link" asp-action="Index">Listeye dön</a>
-    </div>
-</div>
-
-<h2 class="h4 mt-4">Muayene geçmişi</h2>
-@if (Model.Randevular.Count == 0)
-{
-    <p class="text-muted">Henüz tamamlanmış muayene yok.</p>
-}
-@foreach (var r in Model.Randevular.OrderByDescending(r => r.Baslangic))
-{
-    <article class="card card-body mb-2">
-        <h3 class="h6 mb-1">@r.Baslangic.ToString("dd.MM.yyyy HH:mm") · @r.Hizmet?.Ad</h3>
-        <span class="text-muted">@r.Veteriner?.Kullanici?.Ad @r.Veteriner?.Kullanici?.Soyad</span>
-        @if (r.MuayeneNotu != null)
-        {
-            <partial name="_MuayeneNotu" model="r.MuayeneNotu" />
-        }
-    </article>
-}
-
-<div class="d-flex justify-content-between align-items-center mt-4 mb-2">
-    <h2 class="h4 mb-0">Aşı kayıtları</h2>
-    <a class="btn btn-primary btn-sm" asp-controller="Asi" asp-action="Ekle" asp-route-hayvanId="@Model.Id">Aşı ekle</a>
-</div>
-@if (!Model.AsiKayitlari.Any())
-{
-    <p class="text-muted">Bu hayvan için henüz aşı kaydı yok.</p>
-}
-else
-{
-    <div class="table-responsive">
-        <table class="table align-middle">
-            <thead><tr><th>Aşı</th><th>Yapıldığı tarih</th><th>Sonraki doz</th><th>İşlemler</th></tr></thead>
-            <tbody>
-            @foreach (var asi in Model.AsiKayitlari.OrderByDescending(a => a.YapilmaTarihi))
+<div class="card p-4 mb-4">
+    <div class="row g-4 align-items-center">
+        <div class="col-md-4">
+            @if (!string.IsNullOrEmpty(Model.FotografYolu))
             {
-                <tr>
-                    <td>@asi.AsiAdi</td>
-                    <td>@asi.YapilmaTarihi.ToString("dd.MM.yyyy")</td>
-                    <td>@(asi.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
-                    <td>
-                        <a asp-controller="Asi" asp-action="Duzenle" asp-route-id="@asi.Id">Düzenle</a>
-                        <a class="ms-3 text-danger" asp-controller="Asi" asp-action="Sil" asp-route-id="@asi.Id">Sil</a>
-                    </td>
-                </tr>
+                <img src="@Model.FotografYolu" class="img-fluid rounded-4 w-100" style="max-height:260px;object-fit:cover" alt="@Model.Ad" />
             }
-            </tbody>
-        </table>
+            else
+            {
+                <div class="pr-pet-placeholder rounded-4" style="height:220px" aria-hidden="true">
+                    <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+                        <ellipse cx="16" cy="24" rx="5.5" ry="7" transform="rotate(-18 16 24)" fill="currentColor" opacity="0.85"/>
+                        <ellipse cx="27.5" cy="14.5" rx="5.2" ry="7" transform="rotate(-5 27.5 14.5)" fill="currentColor" opacity="0.85"/>
+                        <ellipse cx="40.5" cy="16" rx="5.2" ry="7" transform="rotate(10 40.5 16)" fill="currentColor" opacity="0.85"/>
+                        <ellipse cx="50" cy="27.5" rx="5.5" ry="7" transform="rotate(24 50 27.5)" fill="currentColor" opacity="0.85"/>
+                        <path d="M16.5 41.5C16.5 32.8 23.8 26.5 32.5 26.5C41.2 26.5 48.5 32.8 48.5 41.5C48.5 49.2 42.5 55.5 32.5 55.5C22.5 55.5 16.5 49.2 16.5 41.5Z" fill="currentColor"/>
+                    </svg>
+                    <span>Fotoğraf yok · @Model.Tur</span>
+                </div>
+            }
+        </div>
+        <div class="col-md-8">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                <h1 class="mb-0">@Model.Ad</h1>
+                <span class="badge pr-badge-lilac">@Model.Tur</span>
+            </div>
+            <dl class="row mb-4">
+                <dt class="col-sm-3 text-muted">Irk</dt><dd class="col-sm-9">@(string.IsNullOrEmpty(Model.Irk) ? "-" : Model.Irk)</dd>
+                <dt class="col-sm-3 text-muted">Doğum tarihi</dt><dd class="col-sm-9">@Model.DogumTarihi.ToString("dd.MM.yyyy")</dd>
+                <dt class="col-sm-3 text-muted">Kilo</dt><dd class="col-sm-9 mb-0">@Model.Kilo.ToString("0.##") kg</dd>
+            </dl>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-primary" asp-controller="Randevu" asp-action="Al">Randevu al</a>
+                <a class="btn btn-outline-primary" asp-action="Duzenle" asp-route-id="@Model.Id">Düzenle</a>
+                <a class="btn btn-outline-danger" asp-action="Sil" asp-route-id="@Model.Id">Sil</a>
+                <a class="btn btn-link" asp-action="Index">Listeye dön</a>
+            </div>
+        </div>
     </div>
-}
+</div>
+
+<section class="mb-4">
+    <h2 class="h4 mb-3">Muayene geçmişi</h2>
+    @if (Model.Randevular.Count == 0)
+    {
+        <div class="card p-3 text-muted">Henüz tamamlanmış muayene yok.</div>
+    }
+    @foreach (var r in Model.Randevular.OrderByDescending(r => r.Baslangic))
+    {
+        <article class="card card-body mb-2 p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <h3 class="h6 mb-0">@r.Baslangic.ToString("dd.MM.yyyy HH:mm") · @r.Hizmet?.Ad</h3>
+                <span class="text-muted small">@r.Veteriner?.Kullanici?.Ad @r.Veteriner?.Kullanici?.Soyad</span>
+            </div>
+            @if (r.MuayeneNotu != null)
+            {
+                <partial name="_MuayeneNotu" model="r.MuayeneNotu" />
+            }
+        </article>
+    }
+</section>
+
+<section>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 mb-0">Aşı kayıtları</h2>
+        <a class="btn btn-primary btn-sm" asp-controller="Asi" asp-action="Ekle" asp-route-hayvanId="@Model.Id">Aşı ekle</a>
+    </div>
+    @if (!Model.AsiKayitlari.Any())
+    {
+        <div class="card p-3 text-muted">Bu hayvan için henüz aşı kaydı yok.</div>
+    }
+    else
+    {
+        <div class="pr-table-wrap">
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead><tr><th>Aşı</th><th>Yapıldığı tarih</th><th>Sonraki doz</th><th>İşlemler</th></tr></thead>
+                    <tbody>
+                    @foreach (var asi in Model.AsiKayitlari.OrderByDescending(a => a.YapilmaTarihi))
+                    {
+                        <tr>
+                            <td class="fw-semibold">@asi.AsiAdi</td>
+                            <td>@asi.YapilmaTarihi.ToString("dd.MM.yyyy")</td>
+                            <td>@(asi.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
+                            <td class="text-nowrap">
+                                <a asp-controller="Asi" asp-action="Duzenle" asp-route-id="@asi.Id">Düzenle</a>
+                                <a class="ms-3 text-danger" asp-controller="Asi" asp-action="Sil" asp-route-id="@asi.Id">Sil</a>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</section>
