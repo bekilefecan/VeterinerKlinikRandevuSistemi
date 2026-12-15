@@ -4,20 +4,24 @@
     var r = Model.Randevu;
 }
 <div class="col-lg-8 mx-auto">
-    <a asp-action="Yonetim">Randevu yönetimine dön</a>
+    <a asp-action="Yonetim" class="fw-semibold text-decoration-none">&#8592; Randevu yönetimine dön</a>
     <h1 class="my-3">Muayeneyi tamamla</h1>
-    <div class="card shadow-sm">
-        <div class="card-body p-md-4">
-            <h2 class="h5">@r.Hayvan?.Ad (@r.Hayvan?.Tur) · @r.Hizmet?.Ad</h2>
-            <p class="text-muted">@r.Hizmet?.Klinik?.Ad · @r.Baslangic.ToString("dd.MM.yyyy HH:mm") – @r.Bitis.ToString("HH:mm")</p>
+    <div class="card">
+        <div class="card-body p-4 p-md-5">
+            <h2 class="h5 mb-1">@r.Hayvan?.Ad (@r.Hayvan?.Tur) · @r.Hizmet?.Ad</h2>
+            <p class="text-muted mb-4">@r.Hizmet?.Klinik?.Ad · @r.Baslangic.ToString("dd.MM.yyyy HH:mm") – @r.Bitis.ToString("HH:mm")</p>
             <form asp-action="Muayene" asp-route-id="@r.Id" method="post">
-                <label asp-for="MuayeneNotu" class="form-label fw-semibold"></label>
-                <textarea asp-for="MuayeneNotu" class="form-control" rows="6" required maxlength="@Randevu.NotSiniri"
-                          aria-describedby="not-bilgisi"></textarea>
-                <span asp-validation-for="MuayeneNotu" class="text-danger"></span>
-                <p class="form-text" id="not-bilgisi">Kaydettiğiniz not hayvan sahibine gösterilecek. En fazla @Randevu.NotSiniri karakter yazabilirsiniz.</p>
-                <button class="btn btn-primary" type="submit">Kaydet ve tamamla</button>
-                <a asp-action="Yonetim" class="btn btn-link">Vazgeç</a>
+                <div class="mb-3">
+                    <label asp-for="MuayeneNotu" class="form-label"></label>
+                    <textarea asp-for="MuayeneNotu" class="form-control" rows="6" required maxlength="@Randevu.NotSiniri"
+                              aria-describedby="not-bilgisi"></textarea>
+                    <span asp-validation-for="MuayeneNotu" class="text-danger small"></span>
+                    <p class="form-text" id="not-bilgisi">Kaydettiğiniz not hayvan sahibine gösterilecek. En fazla @Randevu.NotSiniri karakter yazabilirsiniz.</p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-primary" type="submit">Kaydet ve tamamla</button>
+                    <a asp-action="Yonetim" class="btn btn-link">Vazgeç</a>
+                </div>
             </form>
         </div>
     </div>

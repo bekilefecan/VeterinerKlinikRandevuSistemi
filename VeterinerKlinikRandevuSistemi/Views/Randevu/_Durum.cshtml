@@ -3,9 +3,9 @@
     var renk = Model switch
     {
         RandevuDurumu.Bekliyor => "bg-warning text-dark",
-        RandevuDurumu.Onayli => "bg-primary",
-        RandevuDurumu.Reddedildi => "bg-danger",
-        _ => "bg-secondary"
+        RandevuDurumu.Onayli => "bg-primary text-white",
+        RandevuDurumu.Reddedildi => "bg-danger text-white",
+        _ => "pr-badge-lime"
     };
 }
 <span class="badge @renk">@Html.DisplayForModel()</span>
