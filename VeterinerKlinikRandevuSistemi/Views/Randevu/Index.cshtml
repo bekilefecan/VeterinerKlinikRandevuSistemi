@@ -18,6 +18,13 @@
             </div>
             <p class="mt-2 mb-1">@r.Baslangic.ToString("dd.MM.yyyy HH:mm") – @r.Bitis.ToString("HH:mm") · @r.SureDakika dk · @r.Ucret.ToString("N2") TL</p>
             <p class="text-muted mb-0">@r.Hizmet?.Klinik?.Ad · @r.Veteriner?.Kullanici?.Ad @r.Veteriner?.Kullanici?.Soyad</p>
+            @if ((r.Durum is RandevuDurumu.Bekliyor or RandevuDurumu.Onayli) && r.Baslangic > DateTime.Now)
+            {
+                <form asp-action="Iptal" asp-route-id="@r.Id" method="post" class="mt-2"
+                      onsubmit="return confirm('Randevuyu iptal etmek istediğinize emin misiniz?');">
+                    <button class="btn btn-sm btn-outline-danger">Randevuyu iptal et</button>
+                </form>
+            }
             @if (r.MuayeneNotu != null)
             {
                 <partial name="_MuayeneNotu" model="r.MuayeneNotu" />

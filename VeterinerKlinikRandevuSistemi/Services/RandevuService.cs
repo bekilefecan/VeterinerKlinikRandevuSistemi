@@ -25,7 +25,7 @@ public class RandevuService(AppDbContext db, TimeProvider saat) : IRandevuServic
         var acilis = tarih.ToDateTime(hizmet.Klinik!.AcilisSaati);
         var kapanis = tarih.ToDateTime(hizmet.Klinik.KapanisSaati);
         var dolu = (await db.Randevular.AsNoTracking()
-            .Where(r => hekimler.Contains(r.VeterinerId) && r.Durum != RandevuDurumu.Reddedildi
+            .Where(r => hekimler.Contains(r.VeterinerId) && r.Durum != RandevuDurumu.Reddedildi && r.Durum != RandevuDurumu.Iptal
                 && r.Baslangic < kapanis && r.Bitis > acilis)
             .OrderBy(r => r.Baslangic).Select(r => new { r.VeterinerId, r.Baslangic, r.Bitis }).ToListAsync())
             .ToLookup(r => r.VeterinerId);
@@ -92,7 +92,7 @@ public class RandevuService(AppDbContext db, TimeProvider saat) : IRandevuServic
             if (hizmet.SureDakika is > 0 and < 1440 && DateTime.MaxValue - baslangic >= TimeSpan.FromMinutes(hizmet.SureDakika))
             {
                 var bitis = baslangic.AddMinutes(hizmet.SureDakika);
-                if (await db.Randevular.AnyAsync(r => r.VeterinerId == veterinerId && r.Durum != RandevuDurumu.Reddedildi
+                if (await db.Randevular.AnyAsync(r => r.VeterinerId == veterinerId && r.Durum != RandevuDurumu.Reddedildi && r.Durum != RandevuDurumu.Iptal
                     && r.Baslangic < bitis && baslangic < r.Bitis))
                     return new(null, "Seçilen saat ve hizmet süresi hekimin başka bir randevusuyla çakışıyor.");
             }
@@ -133,6 +133,19 @@ public class RandevuService(AppDbContext db, TimeProvider saat) : IRandevuServic
             .ExecuteUpdateAsync(s => s
                 .SetProperty(r => r.MuayeneNotu, not.Trim())
                 .SetProperty(r => r.Durum, RandevuDurumu.Tamamlandi));
+        if (sayi == 1) return RandevuIslemi.Basarili;
+        return await kayit.AnyAsync() ? RandevuIslemi.DurumDegisti : RandevuIslemi.Bulunamadi;
+    }
+
+    // Üye yalnızca kendi hayvanının, henüz başlamamış ve bekleyen/onaylı randevusunu iptal edebilir.
+    // Tek UPDATE ile yapılır: aynı anda gelen karar/iptal istekleri birbirini ezmez.
+    public async Task<RandevuIslemi> IptalEtAsync(int id, string sahipId)
+    {
+        var kayit = db.Randevular.Where(r => r.Id == id && r.Hayvan!.SahipId == sahipId);
+        var simdi = saat.GetLocalNow().DateTime;
+        var sayi = await kayit
+            .Where(r => (r.Durum == RandevuDurumu.Bekliyor || r.Durum == RandevuDurumu.Onayli) && r.Baslangic > simdi)
+            .ExecuteUpdateAsync(s => s.SetProperty(r => r.Durum, RandevuDurumu.Iptal));
         if (sayi == 1) return RandevuIslemi.Basarili;
         return await kayit.AnyAsync() ? RandevuIslemi.DurumDegisti : RandevuIslemi.Bulunamadi;
     }
