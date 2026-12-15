@@ -1,0 +1,70 @@
+@model RandevuDuzenleme
+@{
+    ViewData["Title"] = "Randevu saatini değiştir";
+    var kayit = Model.Kayit;
+    var tarih = Model.Tarih.ToString("yyyy-MM-dd");
+}
+
+<div class="pr-page-head">
+    <h1>Randevu saatini değiştir</h1>
+    <a class="btn btn-outline-primary" asp-action="Index">Randevularım</a>
+</div>
+
+<div class="card pr-card-lilac p-4 mb-3">
+    <h2 class="h5">@kayit.Hayvan?.Ad · @kayit.Hizmet?.Ad</h2>
+    <p class="mb-1">@kayit.Hizmet?.Klinik?.Ad · @kayit.Veteriner?.Kullanici?.Ad @kayit.Veteriner?.Kullanici?.Soyad</p>
+    <p class="mb-0">Mevcut randevu: @kayit.Baslangic.ToString("dd.MM.yyyy HH:mm") · @kayit.SureDakika dk · @kayit.Ucret.ToString("N2") TL</p>
+</div>
+@if (TempData["RandevuHatasi"] is string hata)
+{
+    <div class="alert alert-warning" role="alert">@hata</div>
+}
+@if (kayit.Durum == RandevuDurumu.Onayli)
+{
+    <p>Saati değiştirirseniz randevu yeniden onay bekler.</p>
+}
+
+<form asp-action="Duzenle" asp-route-id="@kayit.Id" method="get" id="tarih-formu" class="card p-4 mb-3">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="d-flex align-items-end flex-wrap gap-3">
+        <label class="form-label mb-0">Tarih
+            <input name="tarih" type="date" class="form-control mt-1" min="@Model.Bugun.ToString("yyyy-MM-dd")" value="@tarih" required />
+        </label>
+        <button class="btn btn-primary">Uygun saatleri göster</button>
+    </div>
+</form>
+
+@if (ViewData.ModelState.IsValid)
+{
+    <section id="duzenleme-saatleri" aria-label="Uygun başlangıç saatleri">
+        @if (Model.Saatler.Count == 0)
+        {
+            <p class="alert alert-info">Bu gün için uygun saat yok. Başka bir tarih seçin.</p>
+        }
+        @foreach (var aralik in Model.Saatler)
+        {
+            var ilk = aralik.IlkBaslangic.ToString("HH:mm");
+            var son = aralik.SonBaslangic.ToString("HH:mm");
+            var secili = kayit.Baslangic >= aralik.IlkBaslangic && kayit.Baslangic <= aralik.SonBaslangic
+                ? kayit.Baslangic.ToString("HH:mm") : ilk;
+            <form asp-action="Duzenle" asp-route-id="@kayit.Id" method="post"
+                  class="card card-body p-4 mb-3">
+                <input type="hidden" name="tarih" value="@tarih" />
+                <div class="d-flex align-items-end flex-wrap gap-3">
+                    <span class="badge pr-badge-lime me-auto">Uygun başlangıç: @(ilk == son ? ilk : $"{ilk} – {son}")</span>
+                    <label class="form-label mb-0">Yeni başlangıç saati
+                        <input name="baslangic" type="time" class="form-control mt-1" min="@ilk" max="@son" value="@secili" required />
+                    </label>
+                    <button class="btn btn-primary">Kaydet</button>
+                </div>
+            </form>
+        }
+    </section>
+}
+@section Scripts {
+    <script>
+        document.getElementById("tarih-formu")?.addEventListener("input", () => {
+            document.getElementById("duzenleme-saatleri")?.remove();
+        });
+    </script>
+}

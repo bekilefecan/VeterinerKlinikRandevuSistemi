@@ -82,6 +82,61 @@ public class RandevuController(AppDbContext db, UserManager<ApplicationUser> use
     }
 
     [HttpPost, Authorize(Roles = Roller.Uye)]
+    public async Task<IActionResult> Duzenle([FromRoute] int id, DateOnly? tarih, TimeOnly? baslangic)
+    {
+        if (!await db.Randevular.AnyAsync(r => r.Id == id && r.Hayvan!.SahipId == KullaniciId))
+            return NotFound();
+        if (ModelState.IsValid && tarih.HasValue && baslangic.HasValue)
+        {
+            var sonuc = await servis.ZamanDegistirAsync(id, KullaniciId, tarih.Value.ToDateTime(baslangic.Value));
+            if (sonuc.Kayit != null)
+            {
+                TempData["Mesaj"] = "Randevu kaydedildi.";
+                return RedirectToAction(nameof(Index));
+            }
+            TempData["RandevuHatasi"] = sonuc.Hata;
+        }
+        else
+        {
+            TempData["RandevuHatasi"] = "Geçerli bir tarih ve başlangıç saati seçin.";
+        }
+
+        return RedirectToAction(nameof(Duzenle), new { id, tarih = tarih?.ToString("yyyy-MM-dd") });
+    }
+
+    [HttpGet, Authorize(Roles = Roller.Uye)]
+    public async Task<IActionResult> Duzenle([FromRoute] int id, DateOnly? tarih)
+    {
+        var kayit = await Randevular.SingleOrDefaultAsync(r => r.Id == id && r.Hayvan!.SahipId == KullaniciId);
+        if (kayit == null) return NotFound();
+        var simdi = saat.GetLocalNow().DateTime;
+        if (!kayit.Duzenlenebilir(simdi))
+        {
+            TempData["Hata"] = "Yalnızca başlamamış bekleyen veya onaylı randevular düzenlenebilir.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        var bugun = DateOnly.FromDateTime(simdi);
+        var secilen = tarih ?? DateOnly.FromDateTime(kayit.Baslangic);
+        if (secilen < bugun)
+            ModelState.AddModelError(nameof(tarih), "Bugünü veya ileri bir tarihi seçin.");
+        var saatler = ModelState.IsValid ? await servis.RandevuIcinUygunSaatlerAsync(kayit, secilen) : [];
+        return View(new RandevuDuzenleme(kayit, bugun, secilen, saatler));
+    }
+
+    [HttpPost, Authorize(Roles = Roller.Uye)]
+    public async Task<IActionResult> Sil([FromRoute] int id)
+    {
+        var sonuc = await servis.SilAsync(id, KullaniciId);
+        if (sonuc == RandevuIslemi.Bulunamadi) return NotFound();
+        if (sonuc == RandevuIslemi.Basarili)
+            TempData["Mesaj"] = "Randevu silindi.";
+        else
+            TempData["Hata"] = "Yalnızca iptal edilmiş veya henüz başlamamış bekleyen randevular silinebilir.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost, Authorize(Roles = Roller.Uye)]
     public async Task<IActionResult> Iptal([FromRoute] int id)
     {
         var sonuc = await servis.IptalEtAsync(id, KullaniciId);

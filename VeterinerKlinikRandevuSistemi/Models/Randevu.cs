@@ -35,4 +35,10 @@ public class Randevu
     public const int NotSiniri = 2000;
     [MaxLength(NotSiniri)]
     public string? MuayeneNotu { get; set; }
+
+    public bool Duzenlenebilir(DateTime simdi) =>
+        Baslangic > simdi && Durum is RandevuDurumu.Bekliyor or RandevuDurumu.Onayli;
+
+    public bool Silinebilir(DateTime simdi) =>
+        Durum == RandevuDurumu.Iptal || (Durum == RandevuDurumu.Bekliyor && Baslangic > simdi);
 }

@@ -6,12 +6,20 @@ namespace VeterinerKlinikRandevuSistemi.Services;
 
 public class RandevuService(AppDbContext db, TimeProvider saat) : IRandevuService
 {
-    public async Task<List<UygunSaatAraligi>> UygunSaatlerAsync(int hizmetId, DateOnly tarih, int? veterinerId = null)
+    public Task<List<UygunSaatAraligi>> UygunSaatlerAsync(int hizmetId, DateOnly tarih, int? veterinerId = null) =>
+        UygunSaatleriBulAsync(hizmetId, tarih, veterinerId);
+
+    public Task<List<UygunSaatAraligi>> RandevuIcinUygunSaatlerAsync(Randevu kayit, DateOnly tarih) =>
+        UygunSaatleriBulAsync(kayit.HizmetId, tarih, kayit.VeterinerId, kayit.Id, kayit.SureDakika);
+
+    private async Task<List<UygunSaatAraligi>> UygunSaatleriBulAsync(int hizmetId, DateOnly tarih,
+        int? veterinerId, int? haricRandevuId = null, int? kayitliSure = null)
     {
         var simdi = saat.GetLocalNow().DateTime;
         var hizmet = await db.Hizmetler.AsNoTracking().Include(h => h.Klinik)
             .FirstOrDefaultAsync(h => h.Id == hizmetId);
-        if (hizmet == null || tarih < DateOnly.FromDateTime(simdi) || hizmet.SureDakika is <= 0 or >= 1440)
+        var sure = kayitliSure ?? hizmet?.SureDakika ?? 0;
+        if (hizmet == null || tarih < DateOnly.FromDateTime(simdi) || sure is <= 0 or >= 1440)
             return [];
 
         var mesailer = await db.Musaitlikler.AsNoTracking()
@@ -25,7 +33,7 @@ public class RandevuService(AppDbContext db, TimeProvider saat) : IRandevuServic
         var acilis = tarih.ToDateTime(hizmet.Klinik!.AcilisSaati);
         var kapanis = tarih.ToDateTime(hizmet.Klinik.KapanisSaati);
         var dolu = (await db.Randevular.AsNoTracking()
-            .Where(r => hekimler.Contains(r.VeterinerId) && r.Durum != RandevuDurumu.Reddedildi && r.Durum != RandevuDurumu.Iptal
+            .Where(r => r.Id != haricRandevuId && hekimler.Contains(r.VeterinerId) && r.Durum != RandevuDurumu.Reddedildi && r.Durum != RandevuDurumu.Iptal
                 && r.Baslangic < kapanis && r.Bitis > acilis)
             .OrderBy(r => r.Baslangic).Select(r => new { r.VeterinerId, r.Baslangic, r.Bitis }).ToListAsync())
             .ToLookup(r => r.VeterinerId);
@@ -63,9 +71,9 @@ public class RandevuService(AppDbContext db, TimeProvider saat) : IRandevuServic
             void AralikEkle(DateTime bas, DateTime son)
             {
                 var dakika = TimeSpan.TicksPerMinute;
-                if ((son - bas).TotalMinutes < hizmet.SureDakika) return;
+                if ((son - bas).TotalMinutes < sure) return;
                 var ilk = bas.AddTicks((dakika - bas.Ticks % dakika) % dakika);
-                var sonBaslangic = son.AddMinutes(-hizmet.SureDakika);
+                var sonBaslangic = son.AddMinutes(-sure);
                 var sonDakika = sonBaslangic.AddTicks(-(sonBaslangic.Ticks % dakika));
                 if (ilk <= sonDakika) sonuc.Add(new(hekim.Key, ilk, sonDakika));
             }
@@ -108,6 +116,41 @@ public class RandevuService(AppDbContext db, TimeProvider saat) : IRandevuServic
         await db.SaveChangesAsync();
         await tx.CommitAsync();
         return new(kayit, null);
+    }
+
+    public async Task<RandevuSonucu> ZamanDegistirAsync(int id, string sahipId, DateTime baslangic)
+    {
+        // Oluşturma ile aynı yazma kilidi altında uygunluğu tekrar kontrol et.
+        using var tx = await db.Database.BeginTransactionAsync();
+        var kayit = await db.Randevular.SingleOrDefaultAsync(r => r.Id == id && r.Hayvan!.SahipId == sahipId);
+        if (kayit == null) return new(null, "Randevu bulunamadı.");
+        var simdi = saat.GetLocalNow().DateTime;
+        if (!kayit.Duzenlenebilir(simdi))
+            return new(null, "Yalnızca başlamamış bekleyen veya onaylı randevular düzenlenebilir.");
+        if (baslangic == kayit.Baslangic) return new(kayit, null);
+        if (baslangic <= simdi || baslangic.Ticks % TimeSpan.TicksPerMinute != 0)
+            return new(null, "Gelecekte, dakika hassasiyetinde bir saat seçin.");
+
+        var araliklar = await RandevuIcinUygunSaatlerAsync(kayit, DateOnly.FromDateTime(baslangic));
+        if (!araliklar.Any(a => a.IlkBaslangic <= baslangic && baslangic <= a.SonBaslangic))
+            return new(null, "Seçilen saat hizmet süresi boyunca uygun değil. Lütfen başka bir saat seçin.");
+
+        kayit.Baslangic = baslangic;
+        kayit.Bitis = baslangic.AddMinutes(kayit.SureDakika);
+        kayit.Durum = RandevuDurumu.Bekliyor;
+        await db.SaveChangesAsync();
+        await tx.CommitAsync();
+        return new(kayit, null);
+    }
+
+    public async Task<RandevuIslemi> SilAsync(int id, string sahipId)
+    {
+        var simdi = saat.GetLocalNow().DateTime;
+        var kayit = db.Randevular.Where(r => r.Id == id && r.Hayvan!.SahipId == sahipId);
+        var silinen = await kayit.Where(r => r.Durum == RandevuDurumu.Iptal
+            || (r.Durum == RandevuDurumu.Bekliyor && r.Baslangic > simdi)).ExecuteDeleteAsync();
+        if (silinen == 1) return RandevuIslemi.Basarili;
+        return await kayit.AnyAsync() ? RandevuIslemi.DurumDegisti : RandevuIslemi.Bulunamadi;
     }
 
     public async Task<RandevuIslemi> KararVerAsync(int id, string kullaniciId, bool admin, bool onay)
