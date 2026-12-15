@@ -2,7 +2,11 @@
 @{
     ViewData["Title"] = "Randevu yönetimi";
 }
-<h1 class="mb-3">Randevu yönetimi</h1>
+
+<div class="pr-page-head">
+    <h1>Randevu yönetimi</h1>
+</div>
+
 <nav class="d-flex flex-wrap gap-2 mb-4" aria-label="Randevu durumu">
     <a asp-action="Yonetim" class="btn btn-sm @(Model.Durum == null ? "btn-primary" : "btn-outline-primary")">Tümü</a>
     @foreach (var durum in Html.GetEnumSelectList<RandevuDurumu>())
@@ -12,18 +16,19 @@
            class="btn btn-sm @(secili ? "btn-primary" : "btn-outline-primary")">@durum.Text</a>
     }
 </nav>
+
 @if (Model.Kayitlar.Count == 0)
 {
-    <p class="text-muted">Bu listede randevu yok.</p>
+    <div class="card pr-card-lilac p-4 text-muted">Bu listede randevu yok.</div>
 }
 @foreach (var r in Model.Kayitlar)
 {
-    <article class="card shadow-sm mb-3">
-        <div class="card-body">
+    <article class="card mb-3">
+        <div class="card-body p-4">
             <div class="row align-items-center g-3">
                 <div class="col-md-3">
-                    <div class="fw-semibold">@r.Baslangic.ToString("dd.MM.yyyy")</div>
-                    <div>@r.Baslangic.ToString("HH:mm") – @r.Bitis.ToString("HH:mm")</div>
+                    <div class="fw-bold">@r.Baslangic.ToString("dd.MM.yyyy")</div>
+                    <div class="mb-2">@r.Baslangic.ToString("HH:mm") – @r.Bitis.ToString("HH:mm")</div>
                     <partial name="_Durum" model="r.Durum" />
                 </div>
                 <div class="col-md">
@@ -34,7 +39,7 @@
                 <div class="col-md-auto">
                     @if (r.Durum == RandevuDurumu.Bekliyor)
                     {
-                        <div class="d-flex gap-2">
+                        <div class="d-flex flex-wrap gap-2">
                             <form asp-action="Onayla" asp-route-id="@r.Id" method="post">
                                 <button class="btn btn-primary">Onayla</button>
                             </form>

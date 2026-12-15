@@ -1,46 +1,81 @@
 @using VeterinerKlinikRandevuSistemi.Services
 @model List<BekleyenDoz>
-@{ ViewData["Title"] = "Aşı Takvimi"; }
+@{
+    ViewData["Title"] = "Aşı Takvimi";
+    var gecikenSayi = Model.Count(d => d.Durum == AsiDurumu.Gecikmis);
+    var yaklasanSayi = Model.Count(d => d.Durum == AsiDurumu.Yaklasan);
+    var planliSayi = Model.Count(d => d.Durum == AsiDurumu.Planli);
+}
 
-<h1>Aşı Takvimi</h1>
-<p class="text-muted">Hayvanlarınızın bekleyen aşı dozları. En acil olan en üstte.</p>
+<div class="pr-page-head">
+    <div>
+        <h1>Aşı Takvimi</h1>
+        <p class="text-muted mb-0">Hayvanlarınızın bekleyen aşı dozları. En acil olan en üstte.</p>
+    </div>
+    <a class="btn btn-outline-primary" asp-controller="Hayvan" asp-action="Index">Hayvanlarım</a>
+</div>
 
 @if (!Model.Any())
 {
-    <div class="alert alert-info">
-        Bekleyen bir doz yok. Aşı kaydı eklemek için <a asp-controller="Hayvan" asp-action="Index">hayvanlarınıza</a> gidin.
+    <div class="card pr-card-lilac p-4">
+        <p class="mb-0">
+            Bekleyen bir doz yok. Yapılan veya yeni aşı kaydı eklemek için <a asp-controller="Hayvan" asp-action="Index" class="fw-bold">hayvanlarınıza</a> gidin.
+        </p>
     </div>
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table align-middle">
-            <thead><tr><th>Hayvan</th><th>Aşı</th><th>Son doz</th><th>Sonraki doz</th><th>Durum</th></tr></thead>
-            <tbody>
-            @foreach (var doz in Model)
-            {
-                <tr>
-                    <td><a asp-controller="Hayvan" asp-action="Detay" asp-route-id="@doz.HayvanId">@doz.HayvanAdi</a></td>
-                    <td>@doz.AsiAdi</td>
-                    <td>@doz.SonDozTarihi.ToString("dd.MM.yyyy")</td>
-                    <td>@doz.SonrakiDozTarihi.ToString("dd.MM.yyyy")</td>
-                    <td>
-                        @switch (doz.Durum)
-                        {
-                            case AsiDurumu.Gecikmis:
-                                <span class="badge text-bg-danger">@(-doz.KalanGun) gün gecikti</span>
-                                break;
-                            case AsiDurumu.Yaklasan:
-                                <span class="badge text-bg-warning">@(doz.KalanGun == 0 ? "Bugün" : doz.KalanGun + " gün kaldı")</span>
-                                break;
-                            default:
-                                <span class="badge text-bg-secondary">Planlı</span>
-                                break;
-                        }
-                    </td>
-                </tr>
-            }
-            </tbody>
-        </table>
+    <div class="row g-3 mb-4">
+        <div class="col-sm-4">
+            <div class="card p-3">
+                <div class="small text-muted">Geciken doz</div>
+                <div class="fs-2 fw-bold @(gecikenSayi > 0 ? "text-danger" : "")">@gecikenSayi</div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="card p-3" style="background-color: var(--pr-lime); border-color: var(--pr-lime);">
+                <div class="small">Yaklaşan doz</div>
+                <div class="fs-2 fw-bold">@yaklasanSayi</div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="card pr-card-lilac p-3">
+                <div class="small">Planlı doz</div>
+                <div class="fs-2 fw-bold">@planliSayi</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="pr-table-wrap">
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead><tr><th>Hayvan</th><th>Aşı</th><th>Son doz</th><th>Sonraki doz</th><th>Durum</th></tr></thead>
+                <tbody>
+                @foreach (var doz in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold"><a asp-controller="Hayvan" asp-action="Detay" asp-route-id="@doz.HayvanId">@doz.HayvanAdi</a></td>
+                        <td>@doz.AsiAdi</td>
+                        <td>@doz.SonDozTarihi.ToString("dd.MM.yyyy")</td>
+                        <td>@doz.SonrakiDozTarihi.ToString("dd.MM.yyyy")</td>
+                        <td>
+                            @switch (doz.Durum)
+                            {
+                                case AsiDurumu.Gecikmis:
+                                    <span class="badge text-bg-danger">Gecikti · @(-doz.KalanGun) gün</span>
+                                    break;
+                                case AsiDurumu.Yaklasan:
+                                    <span class="badge pr-badge-lime">Yaklaşıyor · @(doz.KalanGun == 0 ? "Bugün" : doz.KalanGun + " gün")</span>
+                                    break;
+                                default:
+                                    <span class="badge pr-badge-lilac">Planlı</span>
+                                    break;
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
     </div>
 }

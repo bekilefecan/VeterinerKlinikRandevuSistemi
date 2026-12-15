@@ -78,6 +78,9 @@ namespace VeterinerKlinikRandevuSistemi
             }
 
             app.UseHttpsRedirection();
+            app.UseWhen(
+                ctx => !ctx.Request.Path.StartsWithSegments("/api") && !ctx.Request.Path.StartsWithSegments("/mcp"),
+                branch => branch.UseStatusCodePagesWithReExecute("/Home/Durum/{0}"));
             app.UseRouting();
 
             app.UseAuthentication(); // Önce kimlik, sonra yetki

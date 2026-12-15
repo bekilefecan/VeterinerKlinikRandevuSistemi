@@ -4,67 +4,83 @@
     var secim = Model.Hizmetler.FirstOrDefault(h => h.Value == Model.HizmetId?.ToString());
     var hayvan = Model.Hayvanlar.FirstOrDefault(h => h.Value == Model.HayvanId?.ToString());
 }
-<h1 class="mb-4">Randevu al</h1>
+
+<div class="pr-page-head">
+    <h1>Randevu al</h1>
+    <a class="btn btn-outline-primary" asp-action="Index">Randevularım</a>
+</div>
+
 @if (TempData["RandevuHatasi"] is string hata)
 {
-    <div class="alert alert-warning" role="alert">@hata</div>
+    <div class="alert alert-warning rounded-4" role="alert">@hata</div>
 }
 @if (Model.Hayvanlar.Count == 0)
 {
-    <p>Randevu almak için önce hayvanınızı kaydedin.</p>
-    <a class="btn btn-primary" asp-controller="Hayvan" asp-action="Ekle">Hayvan ekle</a>
+    <div class="card pr-card-lilac p-4">
+        <p class="mb-3">Randevu almak için önce hayvanınızı kaydedin.</p>
+        <div><a class="btn btn-primary" asp-controller="Hayvan" asp-action="Ekle">Hayvan ekle</a></div>
+    </div>
 }
 else if (Model.Hizmetler.Count == 0)
 {
-    <p>Şu anda randevu alınabilecek bir hizmet bulunmuyor.</p>
+    <div class="card pr-card-lilac p-4">
+        <p class="mb-0">Şu anda randevu alınabilecek bir hizmet bulunmuyor.</p>
+    </div>
 }
 else
 {
-    <form asp-action="Al" method="get" class="row g-3 align-items-end mb-4" id="arama">
-        <div asp-validation-summary="All" class="text-danger"></div>
-        <div class="col-md-3">
-            <label asp-for="HayvanId" class="form-label">Hayvanım</label>
-            <select asp-for="HayvanId" asp-items="Model.Hayvanlar" class="form-select" required>
-                <option value="">Hayvan seçin</option>
-            </select>
-        </div>
-        <div class="col-md-6">
-            <label asp-for="HizmetId" class="form-label">Klinik ve hizmet</label>
-            <select asp-for="HizmetId" asp-items="Model.Hizmetler" class="form-select" required>
-                <option value="">Hizmet seçin</option>
-            </select>
-        </div>
-        <div class="col-md-3">
-            <label asp-for="Tarih" class="form-label">Tarih</label>
-            <input asp-for="Tarih" type="date" min="@Model.Bugun.ToString("yyyy-MM-dd")" class="form-control" required />
-        </div>
-        <div><button class="btn btn-primary">Uygun saatleri göster</button></div>
-    </form>
+    <div class="card p-4 mb-4">
+        <form asp-action="Al" method="get" class="row g-3 align-items-end" id="arama">
+            <div asp-validation-summary="All" class="text-danger"></div>
+            <div class="col-md-3">
+                <label asp-for="HayvanId" class="form-label">Hayvanım</label>
+                <select asp-for="HayvanId" asp-items="Model.Hayvanlar" class="form-select" required>
+                    <option value="">Hayvan seçin</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="HizmetId" class="form-label">Klinik ve hizmet</label>
+                <select asp-for="HizmetId" asp-items="Model.Hizmetler" class="form-select" required>
+                    <option value="">Hizmet seçin</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="Tarih" class="form-label">Tarih</label>
+                <input asp-for="Tarih" type="date" min="@Model.Bugun.ToString("yyyy-MM-dd")" class="form-control" required />
+            </div>
+            <div class="col-12">
+                <button class="btn btn-primary">Uygun saatleri göster</button>
+            </div>
+        </form>
+    </div>
+
     @if (secim != null && hayvan != null && ViewData.ModelState.IsValid)
     {
         <section id="saatler">
-            <h2 class="h4">@hayvan.Text · @Model.Tarih?.ToString("dd.MM.yyyy")</h2>
-            <p>@secim.Text</p>
+            <div class="card pr-card-lilac p-4 mb-3">
+                <h2 class="h4 mb-1">@hayvan.Text · @Model.Tarih?.ToString("dd.MM.yyyy")</h2>
+                <p class="mb-0 text-muted">@secim.Text</p>
+            </div>
             @if (Model.Saatler.Count == 0)
             {
-                <p class="alert alert-info">Bu gün için uygun saat yok. Başka bir tarih veya hizmet seçin.</p>
+                <div class="alert alert-info rounded-4">Bu gün için uygun saat yok. Başka bir tarih veya hizmet seçin.</div>
             }
             @foreach (var aralik in Model.Saatler)
             {
                 var ilk = aralik.IlkBaslangic.ToString("HH:mm");
                 var son = aralik.SonBaslangic.ToString("HH:mm");
-                <form method="post" asp-action="Al" class="card card-body shadow-sm mb-3">
+                <form method="post" asp-action="Al" class="card card-body p-4 mb-3">
                     <input type="hidden" name="hayvanId" value="@Model.HayvanId" />
                     <input type="hidden" name="hizmetId" value="@Model.HizmetId" />
                     <input type="hidden" name="tarih" value="@Model.Tarih?.ToString("yyyy-MM-dd")" />
                     <input type="hidden" name="veterinerId" value="@aralik.VeterinerId" />
                     <div class="d-flex align-items-end gap-3 flex-wrap">
                         <div class="me-auto">
-                            <h3 class="h5">@Model.Hekimler[aralik.VeterinerId]</h3>
-                            <span>Uygun başlangıç @(ilk == son ? ilk : $"{ilk} – {son}")</span>
+                            <h3 class="h5 mb-1">@Model.Hekimler[aralik.VeterinerId]</h3>
+                            <span class="badge pr-badge-lime">Uygun başlangıç: @(ilk == son ? ilk : $"{ilk} – {son}")</span>
                         </div>
-                        <label>Başlangıç saati
-                            <input name="baslangic" type="time" class="form-control" min="@ilk" max="@son" value="@ilk" required />
+                        <label class="form-label mb-0">Başlangıç saati
+                            <input name="baslangic" type="time" class="form-control mt-1" min="@ilk" max="@son" value="@ilk" required />
                         </label>
                         <button class="btn btn-primary">Randevu al</button>
                     </div>

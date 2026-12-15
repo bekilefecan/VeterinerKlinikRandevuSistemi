@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Veteriner Kliniği</title>
+    <title>@ViewData["Title"] - PatiRota</title>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
@@ -11,21 +11,24 @@
 </head>
 <body class="d-flex flex-column min-vh-100">
     @{
-        // Menüde bulunulan sayfayı vurgulamak için
         var aktifController = ViewContext.RouteData.Values["controller"]?.ToString();
         var yonetimde = aktifController == "Randevu" && ViewContext.RouteData.Values["action"]?.ToString() is "Yonetim" or "Muayene";
+        var oturumAcik = User.Identity?.IsAuthenticated == true;
         string Aktif(string controller) => aktifController == controller ? "active" : "";
     }
     <header>
-        <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm" data-bs-theme="dark">
-            <div class="container">
-                <a class="navbar-brand fw-semibold" asp-area="" asp-controller="Home" asp-action="Index">🐾 Veteriner Kliniği</a>
+        <nav class="navbar navbar-expand-lg pr-navbar">
+            <div class="pr-shell d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <a class="pr-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <img src="~/images/patirota/logo.svg" alt="" class="pr-brand-icon" width="40" height="40" />
+                    <span>PatiRota</span>
+                </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#anaMenu"
                         aria-controls="anaMenu" aria-expanded="false" aria-label="Menüyü aç/kapat">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="anaMenu">
-                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-1 ms-lg-3 @(oturumAcik ? "" : "visually-hidden")">
                         <li class="nav-item">
                             <a class="nav-link @Aktif("Home")" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
                         </li>
@@ -75,18 +78,18 @@
         </nav>
     </header>
 
-    <div class="container flex-grow-1 py-4">
+    <div class="pr-shell flex-grow-1 pb-4 pt-1">
         <main role="main">
             @if (TempData["Mesaj"] is string mesaj)
             {
-                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <div class="alert alert-success alert-dismissible fade show rounded-4" role="alert">
                     @mesaj
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
                 </div>
             }
             @if (TempData["Hata"] is string hata)
             {
-                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <div class="alert alert-danger alert-dismissible fade show rounded-4" role="alert">
                     @hata
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
                 </div>
@@ -95,10 +98,10 @@
         </main>
     </div>
 
-    <footer class="border-top bg-light py-3 mt-auto">
-        <div class="container text-muted small d-flex justify-content-between flex-wrap gap-2">
-            <span>&copy; 2026 Veteriner Kliniği Randevu ve Hasta Takip Sistemi</span>
-            <span>Web Programlama Proje Ödevi</span>
+    <footer class="pr-footer mt-auto">
+        <div class="pr-shell d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span class="pr-footer-brand">PatiRota</span>
+            <span class="pr-footer-meta">Veteriner Randevu Sistemi</span>
         </div>
     </footer>
 

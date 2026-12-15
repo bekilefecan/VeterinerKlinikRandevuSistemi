@@ -1,9 +1,11 @@
 @model Hizmet
 @{ ViewData["Title"] = "Hizmeti sil"; }
 
-<h1>Hizmeti sil</h1>
-<p>@Model.Klinik?.Ad kliniğine ait <strong>@Model.Ad</strong> hizmeti silinsin mi?</p>
-<form asp-action="Sil" asp-route-id="@Model.Id" method="post">
-    <button class="btn btn-danger" type="submit">Hizmeti sil</button>
-    <a class="btn btn-link" asp-action="Index">Vazgeç</a>
-</form>
+<div class="card p-4 mx-auto" style="max-width: 600px;">
+    <h1 class="h2 mb-3">Hizmeti sil</h1>
+    <div class="alert alert-warning rounded-4">@Model.Klinik?.Ad kliniğine ait <strong>@Model.Ad</strong> hizmeti silinsin mi?</div>
+    <form asp-action="Sil" asp-route-id="@Model.Id" method="post" class="d-flex flex-wrap gap-2">
+        <button class="btn btn-danger" type="submit">Hizmeti sil</button>
+        <a class="btn btn-link" asp-action="Index">Vazgeç</a>
+    </form>
+</div>

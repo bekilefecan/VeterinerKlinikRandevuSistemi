@@ -1,5 +1,1 @@
-/* _Layout.cshtml'e özel stiller (sayfa kapsamlı CSS). Genel stiller wwwroot/css/site.css içindedir. */
-
-.navbar-brand {
-  letter-spacing: .2px;
-}
+/* _Layout.cshtml'e özel stiller; genel stiller wwwroot/css/site.css içindedir. */
