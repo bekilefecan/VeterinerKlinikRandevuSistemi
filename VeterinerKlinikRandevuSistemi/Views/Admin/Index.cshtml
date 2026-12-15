@@ -75,7 +75,7 @@
     </div>
 </div>
 
-<div class="row">
+<div class="row g-3">
     <div class="col-lg-6">
         <div class="card shadow-sm">
             <div class="card-body">
@@ -98,6 +98,56 @@
                             <div style="width:40px" class="small text-end">@t.Sayi</div>
                         </div>
                     }
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                    <h2 class="h5 mb-0">Hizmet raporu</h2>
+                    <a class="btn btn-sm btn-outline-primary" asp-controller="Raporlar" asp-action="Hizmetler">JSON</a>
+                </div>
+                @if (Model.HizmetRaporu.Hizmetler.Count == 0)
+                {
+                    <p class="text-muted mb-0">Henüz randevu yok.</p>
+                }
+                else
+                {
+                    var tr = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+                    <p class="text-muted small mb-2">Tüm klinikler ve tarihler. Ciroya yalnızca tamamlanan randevular dahildir.</p>
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle text-end mb-0" aria-label="Hizmetlere göre randevu ve ciro">
+                            <thead>
+                                <tr>
+                                    <th scope="col" class="text-start">Hizmet</th>
+                                    <th scope="col">Randevu</th>
+                                    <th scope="col">Tamamlanan</th>
+                                    <th scope="col">Ciro (TL)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var satir in Model.HizmetRaporu.Hizmetler)
+                                {
+                                    <tr>
+                                        <th scope="row" class="text-start fw-normal text-break">@satir.HizmetAdi</th>
+                                        <td>@satir.RandevuSayisi</td>
+                                        <td>@satir.Tamamlandi</td>
+                                        <td>@satir.Ciro.ToString("N2", tr)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot class="fw-semibold">
+                                <tr>
+                                    <th scope="row" class="text-start">Toplam</th>
+                                    <td>@Model.HizmetRaporu.ToplamRandevu</td>
+                                    <td>@Model.HizmetRaporu.Hizmetler.Sum(h => h.Tamamlandi)</td>
+                                    <td>@Model.HizmetRaporu.ToplamCiro.ToString("N2", tr)</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
                 }
             </div>
         </div>

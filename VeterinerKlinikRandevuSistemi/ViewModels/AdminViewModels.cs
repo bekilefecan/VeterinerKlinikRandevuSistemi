@@ -1,3 +1,5 @@
+using VeterinerKlinikRandevuSistemi.Dtos;
+
 namespace VeterinerKlinikRandevuSistemi.ViewModels
 {
     // Yönetim paneli ana sayfası (dashboard) için özet sayılar
@@ -12,6 +14,7 @@ namespace VeterinerKlinikRandevuSistemi.ViewModels
         public int HizmetSayisi { get; set; }
         public int HayvanSayisi { get; set; }
         public int AsiKaydiSayisi { get; set; }
+        public required HizmetRaporuDto HizmetRaporu { get; set; }
 
         // Türlere göre hayvan sayısı (en kalabalık tür en üstte)
         public List<TurSayisi> TurDagilimi { get; set; } = new();

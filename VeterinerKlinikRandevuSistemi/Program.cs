@@ -18,6 +18,7 @@ namespace VeterinerKlinikRandevuSistemi
             builder.Services.AddControllersWithViews();
             builder.Services.AddSingleton(TimeProvider.System);
             builder.Services.AddScoped<IRandevuService, RandevuService>();
+            builder.Services.AddScoped<RaporService>();
 
             // Veritabanı: SQLite (bağlantı dizesi appsettings.json'da, parola içermez)
             builder.Services.AddDbContext<AppDbContext>(options =>
