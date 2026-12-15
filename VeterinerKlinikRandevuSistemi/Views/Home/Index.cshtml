@@ -1,74 +1,155 @@
 ﻿@{
     ViewData["Title"] = "Ana Sayfa";
+    var adminMi = User.IsInRole(Roller.Admin);
+    var veterinerMi = User.IsInRole(Roller.Veteriner);
+    var uyeMi = User.IsInRole(Roller.Uye);
+    var ziyaretciMi = User.Identity?.IsAuthenticated != true;
 }
 
-<section class="hero rounded-3 p-4 p-md-5 mb-4 text-white">
-    <h1 class="display-5 fw-bold">Evcil dostunuzun sağlığı emin ellerde</h1>
-    <p class="lead mb-4">
-        Randevu alın, aşı takvimini takip edin, muayene geçmişine tek yerden ulaşın.
-    </p>
+@if (adminMi)
+{
+    <section class="pr-bento" aria-label="Yönetim kısayolları">
+        <div class="pr-bento-hero">
+            <div class="pr-hero-content">
+                <h1 class="pr-hero-title">Klinik yönetimi<br />tek merkezde.</h1>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn pr-btn-lime" asp-controller="Admin" asp-action="Index">
+                        <span>Yönetim Paneli</span>
+                        <span class="pr-arrow" aria-hidden="true">&#8594;</span>
+                    </a>
+                </div>
+            </div>
+            <div class="pr-hero-art" aria-hidden="true">
+                <svg class="pr-orbit-svg" viewBox="0 0 800 340" fill="none" preserveAspectRatio="none">
+                    <path d="M-40 245 C 120 120, 680 120, 840 210" stroke="rgba(255,255,255,0.85)" stroke-width="4" stroke-linecap="round" fill="none" />
+                    <path d="M125 96 L112 72 M148 84 L150 58 M172 96 L186 76" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" />
+                    <path d="M595 82 L584 56 M618 76 L622 48 M640 88 L658 68" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" />
+                </svg>
+                <img src="~/images/patirota/dostlar.svg" alt="" class="pr-hero-pets" />
+            </div>
+        </div>
 
-    @if (User.IsInRole("Admin"))
-    {
-        <a class="btn btn-light btn-lg me-2" asp-controller="Admin" asp-action="Index">Yönetim Paneli</a>
-        <a class="btn btn-outline-light btn-lg" asp-controller="Admin" asp-action="Kullanicilar">Kullanıcılar</a>
-    }
-    else if (User.IsInRole("Uye"))
-    {
-        <a class="btn btn-light btn-lg me-2" asp-controller="Hayvan" asp-action="Index">Hayvanlarım</a>
-        <a class="btn btn-outline-light btn-lg" asp-controller="Asi" asp-action="Index">Aşı Takvimi</a>
-    }
-    else if (User.Identity?.IsAuthenticated != true)
-    {
-        <a class="btn btn-light btn-lg me-2" asp-controller="Hesap" asp-action="Kayit">Üye Ol</a>
-        <a class="btn btn-outline-light btn-lg" asp-controller="Hesap" asp-action="Giris">Giriş Yap</a>
-    }
-</section>
+        <a class="pr-tile pr-tile-lime" asp-controller="Randevu" asp-action="Yonetim">
+            <div class="pr-tile-head">
+                <div>
+                    <h2 class="pr-tile-title">Randevu yönetimi</h2>
+                    <p class="pr-tile-desc">Bekleyen ve onaylı randevuları yönet.</p>
+                </div>
+                <span class="pr-circle-arrow" aria-hidden="true">&#8594;</span>
+            </div>
+            <div class="pr-tile-media">
+                <img src="~/images/patirota/takvim.svg" alt="" class="pr-tile-icon" />
+            </div>
+        </a>
 
-<div class="row g-4">
-    <div class="col-md-4">
-        <div class="card h-100 shadow-sm ozellik-kart">
-            <div class="card-body">
-                <div class="ozellik-ikon" aria-hidden="true">📅</div>
-                <h2 class="h5 card-title">
-                    @if (User.IsInRole(Roller.Uye) || User.Identity?.IsAuthenticated != true)
-                    {
-                        <a asp-controller="Randevu" asp-action="Al" class="stretched-link">Kolay randevu</a>
-                    }
-                    else
-                    {
-                        <text>Kolay randevu</text>
-                    }
-                </h2>
-                <p class="card-text text-muted">Hayvanınızı, hizmeti ve hekimi seçin; uygun saatler size gösterilsin.</p>
+        <a class="pr-tile pr-tile-lilac" asp-controller="Admin" asp-action="Kullanicilar">
+            <div class="pr-tile-head">
+                <div>
+                    <h2 class="pr-tile-title">Kullanıcılar &amp;<br />hesaplar</h2>
+                    <p class="pr-tile-desc">Üye, veteriner ve yetki kayıtlarına ulaş.</p>
+                </div>
+                <span class="pr-circle-arrow" aria-hidden="true">&#8594;</span>
+            </div>
+            <div class="pr-tile-media">
+                <img src="~/images/patirota/dosya.svg" alt="" class="pr-tile-icon" />
+            </div>
+        </a>
+    </section>
+}
+else if (veterinerMi && !uyeMi)
+{
+    <section class="pr-bento" aria-label="Hekim kısayolları">
+        <div class="pr-bento-hero">
+            <div class="pr-hero-content">
+                <h1 class="pr-hero-title">Randevular ve<br />muayene notları.</h1>
+                <a class="btn pr-btn-lime" asp-controller="Randevu" asp-action="Yonetim">
+                    <span>Randevu yönetimi</span>
+                    <span class="pr-arrow" aria-hidden="true">&#8594;</span>
+                </a>
+            </div>
+            <div class="pr-hero-art" aria-hidden="true">
+                <svg class="pr-orbit-svg" viewBox="0 0 800 340" fill="none" preserveAspectRatio="none">
+                    <path d="M-40 245 C 120 120, 680 120, 840 210" stroke="rgba(255,255,255,0.85)" stroke-width="4" stroke-linecap="round" fill="none" />
+                    <path d="M125 96 L112 72 M148 84 L150 58 M172 96 L186 76" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" />
+                    <path d="M595 82 L584 56 M618 76 L622 48 M640 88 L658 68" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" />
+                </svg>
+                <img src="~/images/patirota/dostlar.svg" alt="" class="pr-hero-pets" />
             </div>
         </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card h-100 shadow-sm ozellik-kart">
-            <div class="card-body">
-                <div class="ozellik-ikon" aria-hidden="true">💉</div>
-                <h2 class="h5 card-title">Aşı takibi</h2>
-                <p class="card-text text-muted">Yapılan aşıları kaydedin, sıradaki dozu kaçırmayın.</p>
+
+        <a class="pr-tile pr-tile-lime" asp-controller="Randevu" asp-action="Yonetim" asp-route-durum="0">
+            <div class="pr-tile-head">
+                <div>
+                    <h2 class="pr-tile-title">Bekleyen talepler</h2>
+                    <p class="pr-tile-desc">Onay bekleyen randevuları incele.</p>
+                </div>
+                <span class="pr-circle-arrow" aria-hidden="true">&#8594;</span>
+            </div>
+            <div class="pr-tile-media">
+                <img src="~/images/patirota/takvim.svg" alt="" class="pr-tile-icon" />
+            </div>
+        </a>
+
+        <a class="pr-tile pr-tile-lilac" asp-controller="Randevu" asp-action="Yonetim" asp-route-durum="1">
+            <div class="pr-tile-head">
+                <div>
+                    <h2 class="pr-tile-title">Muayene<br />takibi</h2>
+                    <p class="pr-tile-desc">Onaylı randevulara hekim notu ekle.</p>
+                </div>
+                <span class="pr-circle-arrow" aria-hidden="true">&#8594;</span>
+            </div>
+            <div class="pr-tile-media">
+                <img src="~/images/patirota/dosya.svg" alt="" class="pr-tile-icon" />
+            </div>
+        </a>
+    </section>
+}
+else
+{
+    @* Ziyaretçi ve Üye için Referans.png esaslı bento düzeni *@
+    <section class="pr-bento" aria-label="PatiRota ana kısayollar">
+        <div class="pr-bento-hero">
+            <div class="pr-hero-content">
+                <h1 class="pr-hero-title">Patiler için<br />planlı bakım.</h1>
+                <a class="btn pr-btn-lime" asp-controller="Randevu" asp-action="Al">
+                    <span>Randevu al</span>
+                    <span class="pr-arrow" aria-hidden="true">&#8594;</span>
+                </a>
+            </div>
+            <div class="pr-hero-art" aria-hidden="true">
+                <svg class="pr-orbit-svg" viewBox="0 0 800 340" fill="none" preserveAspectRatio="none">
+                    <path d="M-40 245 C 120 120, 680 120, 840 210" stroke="rgba(255,255,255,0.85)" stroke-width="4" stroke-linecap="round" fill="none" />
+                    <path d="M125 96 L112 72 M148 84 L150 58 M172 96 L186 76" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" />
+                    <path d="M595 82 L584 56 M618 76 L622 48 M640 88 L658 68" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" />
+                </svg>
+                <img src="~/images/patirota/dostlar.svg" alt="" class="pr-hero-pets" />
             </div>
         </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card h-100 shadow-sm ozellik-kart">
-            <div class="card-body">
-                <div class="ozellik-ikon" aria-hidden="true">🩺</div>
-                <h2 class="h5 card-title">
-                    @if (User.IsInRole(Roller.Uye) || User.Identity?.IsAuthenticated != true)
-                    {
-                        <a asp-controller="Hayvan" asp-action="Index" class="stretched-link">Muayene geçmişi</a>
-                    }
-                    else
-                    {
-                        <text>Muayene geçmişi</text>
-                    }
-                </h2>
-                <p class="card-text text-muted">Hekimin muayene notları hayvanınızın kaydında saklanır.</p>
+
+        <a class="pr-tile pr-tile-lime" asp-controller="Asi" asp-action="Index">
+            <div class="pr-tile-head">
+                <div>
+                    <h2 class="pr-tile-title">Aşı takvimi</h2>
+                    <p class="pr-tile-desc">Sıradaki dozu takip et.</p>
+                </div>
+                <span class="pr-circle-arrow" aria-hidden="true">&#8594;</span>
             </div>
-        </div>
-    </div>
-</div>
+            <div class="pr-tile-media">
+                <img src="~/images/patirota/takvim.svg" alt="" class="pr-tile-icon" />
+            </div>
+        </a>
+
+        <a class="pr-tile pr-tile-lilac" asp-controller="Hayvan" asp-action="Index">
+            <div class="pr-tile-head">
+                <div>
+                    <h2 class="pr-tile-title">Muayene<br />geçmişi</h2>
+                    <p class="pr-tile-desc">Hekim notlarına ulaş.</p>
+                </div>
+                <span class="pr-circle-arrow" aria-hidden="true">&#8594;</span>
+            </div>
+            <div class="pr-tile-media">
+                <img src="~/images/patirota/dosya.svg" alt="" class="pr-tile-icon" />
+            </div>
+        </a>
+    </section>
+}
