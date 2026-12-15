@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinikRandevuSistemi.Data;
 using VeterinerKlinikRandevuSistemi.Models;
+using VeterinerKlinikRandevuSistemi.Services;
 using VeterinerKlinikRandevuSistemi.ViewModels;
 
 namespace VeterinerKlinikRandevuSistemi.Controllers;
@@ -20,7 +21,7 @@ public class AdminController(AppDbContext db, UserManager<ApplicationUser> userM
     private string KullaniciId => userManager.GetUserId(User)!;
 
     // ---------- DASHBOARD ----------
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index([FromServices] RaporService rapor)
     {
         // Not: SQLite, DateTimeOffset karşılaştırmasını SQL'e çeviremez. Bu yüzden kilit bitiş
         // tarihlerini çekip karşılaştırmayı C# tarafında yapıyoruz (kilitli hesap sayısı az olur).
@@ -38,7 +39,7 @@ public class AdminController(AppDbContext db, UserManager<ApplicationUser> userM
             HizmetSayisi = await db.Hizmetler.CountAsync(),
             HayvanSayisi = await db.Hayvanlar.CountAsync(),
             AsiKaydiSayisi = await db.AsiKayitlari.CountAsync(),
-
+            HizmetRaporu = await rapor.HizmetRaporuAsync(cancellationToken: HttpContext.RequestAborted)
         };
 
         // LINQ ile gruplama: her türden kaç hayvan var (SQL'de GROUP BY olarak çalışır)

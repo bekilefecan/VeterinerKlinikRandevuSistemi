@@ -28,3 +28,14 @@ Her betik `GEÇTİ` / `KALDI` satırları yazar, sonda `KALAN HATA: 0` görünme
 - Betikler veritabanına doğrudan SQLite ile veri ekler/siler; yalnızca **yerel geliştirme** veritabanında çalıştırın.
 - Hesaplar `@test.com` ile biten e-postalardır; bu uzantıyı gerçek hesaplar için kullanmayın.
 - Betikler adres olarak `http://localhost:5199` kullanır.
+
+## Hizmet raporu testi
+
+`rapor_test.py` kendi sunucusunu ve geçici SQLite veritabanını oluşturur. Yerel veritabanı yolu veya açık bir sunucu gerekmez. Proje kökünde şu komutları çalıştırın.
+
+```bash
+dotnet build VeterinerKlinikRandevuSistemi
+python -I tests/rapor_test.py
+```
+
+Test, admin yetkisini, tarih ve klinik filtrelerini, durum sayılarını, tarife değişikliğinden sonra ciroyu ve paneldeki toplamı denetler.

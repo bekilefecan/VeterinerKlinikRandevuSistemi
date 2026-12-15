@@ -56,7 +56,7 @@ Toplam 20 commit: her kişi **10 commit**, hepsi **10 farklı günde** (günde e
 | 7 | Randevu alma sayfası | Hayvan, hizmet ve hekim seçimi; fiyat ve süre kaydı | ✅ |
 | 8 | Onay mekanizması | Bekliyor → Onaylı / Reddedildi, muayene notu ve tamamlanma | ✅ |
 | 9 | REST API | Hekim listesi, uygun hekimler, aşı geçmişi, DTO ve HTTP durum kodları | ✅ |
-| 10 | Rapor API'si | Hizmet türüne göre randevu sayısı ve ciro (LINQ), API örnek istek/cevap | ⬜ |
+| 10 | Rapor API'si | Hizmet türüne göre randevu sayısı ve ciro (LINQ), API örnek istek/cevap | ✅ |
 
 ### Birlikte (her iki commit sayısına dahil)
 - Her CRUD'da **client ve server taraflı validation**.
@@ -206,6 +206,7 @@ Uygulamaya giriş yaptıktan sonra aşağıdaki GET adreslerini aynı tarayıcı
 | GET | `/api/hayvanlar/1/asilar` | Aşı geçmişi ve her aşının son kaydına göre bekleyen dozlar. |
 | GET | `/api/hayvanlar/1/asilar/3` | Tek aşı kaydı. |
 | POST | `/api/hayvanlar/1/asilar` | Yeni aşı kaydı. Başarılı olursa `201 Created` ve kaydın adresini içeren `Location` başlığı döner. |
+| GET | `/api/raporlar/hizmetler` | Hizmet adına göre randevu sayıları ve ciro. Yalnızca admin erişebilir. |
 
 Örnek aramada tarih olarak bugünü veya ilerideki bir günü, hizmet için hekim listesinden aldığınız kimliği kullanın. Örneğin 45 dakikalık bir hizmet için 10.00–10.45 arası doluysa `GET /api/veterinerler/uygun?hizmetId=1&tarih=2026-12-15` isteği şu yapıda bir `200 OK` yanıtı verebilir.
 
@@ -227,6 +228,37 @@ Aşı eklemek için oturum çereziyle birlikte sayfadaki `__RequestVerificationT
 ```
 
 Eksik veya geçersiz parametreler `400`, bulunamayan hizmetler ve üyeye ait olmayan hayvan veya aşı kayıtları `404` döndürür.
+
+### Hizmet raporu
+
+Admin olarak **Yönetim Paneli → Hizmet raporu** bölümünde tüm kliniklerin özetini görebilirsiniz. **JSON** bağlantısı aynı raporun durumlara göre dağılımını da gösterir.
+
+`GET /api/raporlar/hizmetler?baslangic=2026-12-01&bitis=2026-12-31`
+
+- `baslangic` ve `bitis` isteğe bağlıdır. Randevunun başladığı gün esas alınır ve iki sınır da dahildir. Tek klinik için `klinikId=1` filtresi eklenebilir.
+- LINQ sorgusu aynı adlı hizmetleri klinikler arasında birleştirir. Randevu sayısına tüm durumlar dahildir. Ciro yalnızca tamamlanan randevuların, randevu alınırken kaydedilen ücretlerinin TL cinsinden toplamıdır. Sonradan yapılan tarife değişiklikleri bu tutarı etkilemez.
+- Geçersiz tarih, ters tarih aralığı veya pozitif olmayan klinik numarası `400` döndürür. Eşleşme yoksa `200 OK` ile boş bir hizmet listesi ve sıfır toplamlar gelir.
+
+Örneğin aralık ayındaki 8 randevunun 4'ü tamamlandıysa yanıt şöyle olabilir.
+
+```json
+{
+  "hizmetler": [
+    {
+      "hizmetAdi": "Muayene", "randevuSayisi": 6,
+      "bekliyor": 1, "onayli": 1, "reddedildi": 1, "iptal": 1,
+      "tamamlandi": 2, "ciro": 226.25
+    },
+    {
+      "hizmetAdi": "Aşı", "randevuSayisi": 2,
+      "bekliyor": 0, "onayli": 0, "reddedildi": 0, "iptal": 0,
+      "tamamlandi": 2, "ciro": 100.30
+    }
+  ],
+  "toplamRandevu": 8,
+  "toplamCiro": 326.55
+}
+```
 
 ## MCP Sunucusu
 
