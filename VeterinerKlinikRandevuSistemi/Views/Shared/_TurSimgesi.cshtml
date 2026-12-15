@@ -1,0 +1,78 @@
+@model string?
+@{
+    var tur = Model?.Trim() ?? "";
+}
+@switch (tur)
+{
+    case "Kedi":
+        <svg width="56" height="56" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path d="M14 28L12 10L25 20C27.2 19.3 29.6 19 32 19C34.4 19 36.8 19.3 39 20L52 10L50 28C52.6 31.2 54 35 54 39C54 49 44.2 55 32 55C19.8 55 10 49 10 39C10 35 11.4 31.2 14 28Z" fill="currentColor" opacity="0.16"/>
+            <path d="M14 28L12 10L25 20C27.2 19.3 29.6 19 32 19C34.4 19 36.8 19.3 39 20L52 10L50 28C52.6 31.2 54 35 54 39C54 49 44.2 55 32 55C19.8 55 10 49 10 39C10 35 11.4 31.2 14 28Z" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"/>
+            <circle cx="24" cy="35" r="2.8" fill="currentColor"/>
+            <circle cx="40" cy="35" r="2.8" fill="currentColor"/>
+            <path d="M29.5 41.5H34.5L32 44.5L29.5 41.5Z" fill="currentColor"/>
+            <path d="M8 38H17M8 43H17M47 38H56M47 43H56" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>
+        break;
+    case "Köpek":
+        <svg width="56" height="56" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path d="M17 22C11.5 22 8 27 8 33C8 37.5 10.5 40 14 40C15 40 16 39.5 16.8 38.8C18.5 48.2 24.5 54 32 54C39.5 54 45.5 48.2 47.2 38.8C48 39.5 49 40 50 40C53.5 40 56 37.5 56 33C56 27 52.5 22 47 22C43.5 17.5 38 15 32 15C26 15 20.5 17.5 17 22Z" fill="currentColor" opacity="0.16"/>
+            <path d="M17 22C11.5 22 8 27 8 33C8 37.5 10.5 40 14 40C15.5 40 16.5 39 17 37.5M47 22C52.5 22 56 27 56 33C56 37.5 53.5 40 50 40C48.5 40 47.5 39 47 37.5M17 22C20.5 17.5 26 15 32 15C38 15 43.5 17.5 47 22M17 37.5C18.5 47.5 24.5 54 32 54C39.5 54 45.5 47.5 47 37.5" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="24.5" cy="31.5" r="2.8" fill="currentColor"/>
+            <circle cx="39.5" cy="31.5" r="2.8" fill="currentColor"/>
+            <ellipse cx="32" cy="39.5" rx="4.5" ry="3.2" fill="currentColor"/>
+            <path d="M27.5 45.5C29 47.5 31 47.5 32 45.5C33 47.5 35 47.5 36.5 45.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>
+        break;
+    case "Kuş":
+        <svg width="56" height="56" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path d="M16 42C16 26 26 15 39 15C44.5 15 49 18.5 50 24L57 26L50 30C49.5 42 40 50 28 50H14L20 43.5C17.5 43 16 42.5 16 42Z" fill="currentColor" opacity="0.16"/>
+            <path d="M16 42C16 26 26 15 39 15C44.5 15 49 18.5 50 24L57 26L50 30C49.5 42 40 50 28 50H14L20 43.5" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M25 38C29 31 35 28 41 29" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+            <circle cx="43" cy="23.5" r="2.4" fill="currentColor"/>
+        </svg>
+        break;
+    case "Tavşan":
+        <svg width="56" height="56" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path d="M22 28C19 16 21 9 25.5 9C30 9 31 17 29.5 27M34.5 27C33 17 34 9 38.5 9C43 9 45 16 42 28" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+            <ellipse cx="32" cy="40" rx="17" ry="14" fill="currentColor" opacity="0.16" stroke="currentColor" stroke-width="3.2"/>
+            <circle cx="25.5" cy="38" r="2.6" fill="currentColor"/>
+            <circle cx="38.5" cy="38" r="2.6" fill="currentColor"/>
+            <path d="M30 43.5H34L32 46Z" fill="currentColor"/>
+        </svg>
+        break;
+    case "Hamster":
+        <svg width="56" height="56" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <circle cx="17" cy="22" r="6" fill="currentColor" opacity="0.16" stroke="currentColor" stroke-width="3"/>
+            <circle cx="47" cy="22" r="6" fill="currentColor" opacity="0.16" stroke="currentColor" stroke-width="3"/>
+            <ellipse cx="32" cy="38" rx="20" ry="16" fill="currentColor" opacity="0.16" stroke="currentColor" stroke-width="3.2"/>
+            <circle cx="24" cy="35" r="2.6" fill="currentColor"/>
+            <circle cx="40" cy="35" r="2.6" fill="currentColor"/>
+            <ellipse cx="32" cy="40.5" rx="3" ry="2.2" fill="currentColor"/>
+        </svg>
+        break;
+    case "Balık":
+        <svg width="56" height="56" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path d="M18 32C24 20 38 18 52 32C38 46 24 44 18 32Z" fill="currentColor" opacity="0.16" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"/>
+            <path d="M18 32L9 23V41L18 32Z" fill="currentColor" opacity="0.16" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"/>
+            <circle cx="41" cy="30" r="2.5" fill="currentColor"/>
+        </svg>
+        break;
+    case "Sürüngen":
+        <svg width="56" height="56" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path d="M14 40C14 27 23 18 35 18C44 18 51 24 52 32C52 38 47 42 41 42H24C18 42 14 46 10 46" fill="currentColor" opacity="0.16"/>
+            <path d="M14 40C14 27 23 18 35 18C44 18 51 24 52 32C52 38 47 42 41 42H24C18 42 14 46 10 46" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="42" cy="27" r="2.5" fill="currentColor"/>
+            <path d="M24 42V50M38 42V50" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+        </svg>
+        break;
+    default:
+        <svg width="56" height="56" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <ellipse cx="16" cy="24" rx="5.5" ry="7" transform="rotate(-18 16 24)" fill="currentColor" opacity="0.85"/>
+            <ellipse cx="27.5" cy="14.5" rx="5.2" ry="7" transform="rotate(-5 27.5 14.5)" fill="currentColor" opacity="0.85"/>
+            <ellipse cx="40.5" cy="16" rx="5.2" ry="7" transform="rotate(10 40.5 16)" fill="currentColor" opacity="0.85"/>
+            <ellipse cx="50" cy="27.5" rx="5.5" ry="7" transform="rotate(24 50 27.5)" fill="currentColor" opacity="0.85"/>
+            <path d="M16.5 41.5C16.5 32.8 23.8 26.5 32.5 26.5C41.2 26.5 48.5 32.8 48.5 41.5C48.5 49.2 42.5 55.5 32.5 55.5C22.5 55.5 16.5 49.2 16.5 41.5Z" fill="currentColor"/>
+        </svg>
+        break;
+}
