@@ -589,7 +589,7 @@ namespace VeterinerKlinikRandevuSistemi.Migrations
                     b.HasOne("VeterinerKlinikRandevuSistemi.Models.Hayvan", "Hayvan")
                         .WithMany("Randevular")
                         .HasForeignKey("HayvanId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("VeterinerKlinikRandevuSistemi.Models.Hizmet", "Hizmet")

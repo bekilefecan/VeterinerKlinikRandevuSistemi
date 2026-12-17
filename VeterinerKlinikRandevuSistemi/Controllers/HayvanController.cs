@@ -126,23 +126,36 @@ public class HayvanController(AppDbContext db, UserManager<ApplicationUser> user
     public async Task<IActionResult> Sil(int id)
     {
         var hayvan = await Benimkiler.AsNoTracking().FirstOrDefaultAsync(h => h.Id == id);
-        return hayvan == null ? NotFound() : View(hayvan);
+        if (hayvan == null) return NotFound();
+        return await db.Randevular.AnyAsync(r => r.HayvanId == id)
+            ? RandevuluHayvaniSilemez(id)
+            : View(hayvan);
     }
 
     [HttpPost, ActionName("Sil")]
     public async Task<IActionResult> SilOnay(int id)
     {
+        using var tx = await db.Database.BeginTransactionAsync();
         var hayvan = await Benimkiler.FirstOrDefaultAsync(h => h.Id == id);
         if (hayvan == null)
             return NotFound();
+        if (await db.Randevular.AnyAsync(r => r.HayvanId == id))
+            return RandevuluHayvaniSilemez(id);
 
         var foto = hayvan.FotografYolu;
         db.Hayvanlar.Remove(hayvan); // aşı kayıtları cascade ile silinir
         await db.SaveChangesAsync();
+        await tx.CommitAsync();
         FotografiSil(foto);
 
         TempData["Mesaj"] = $"{hayvan.Ad} silindi.";
         return RedirectToAction(nameof(Index));
+    }
+
+    private IActionResult RandevuluHayvaniSilemez(int id)
+    {
+        TempData["Hata"] = "Randevu kaydı bulunan hayvan silinemez. Randevu ve muayene geçmişi korunur.";
+        return RedirectToAction(nameof(Detay), new { id });
     }
 
     // ---------- YARDIMCILAR ----------

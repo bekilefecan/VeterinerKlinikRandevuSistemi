@@ -4,7 +4,7 @@
 |---|---|
 | **Ders** | Web Programlama (2026-2027 Güz) – Proje Ödevi |
 | **Öğrenci 1** | B241210081 – Fatih Akbıyık – B Grubu |
-| **Öğrenci 2** | B241210379 – Efe Can BEKİL – B grubu |
+| **Öğrenci 2** | B241210379 – Efe Can BEKİL – B Grubu |
 | **GitHub** | https://github.com/bekilefecan/VeterinerKlinikRandevuSistemi |
 
 ## Proje Hakkında
@@ -12,7 +12,17 @@
 ASP.NET Core MVC ile geliştirilen bir veteriner kliniği randevu ve hasta takip sistemidir. Sistem; klinik hizmetlerini, veteriner hekimleri ve müsaitlik saatlerini, evcil hayvanların aşı ve muayene geçmişini ve hayvan sahiplerinin randevularını yönetir. Uygulama ayrıca bir yapay zekâ asistanının çağırabileceği **MCP (Model Context Protocol)** sunucusu içerir.
 
 ### Teknolojiler
-ASP.NET Core MVC (.NET 10), C#, Entity Framework Core (Code First, Migration), LINQ, ASP.NET Core Identity, ModelContextProtocol.AspNetCore,SQLite, Bootstrap 5, HTML5, CSS3, JavaScript, jQuery.
+ASP.NET Core MVC (.NET 10), C#, Entity Framework Core (Code First, Migration), LINQ, ASP.NET Core Identity, ModelContextProtocol.AspNetCore, SQLite, Bootstrap 5, HTML5, CSS3, JavaScript ve jQuery.
+
+### Yerelde çalıştırma
+
+.NET 10 SDK kuruluysa depo kökünden şu komutu çalıştırın.
+
+```sh
+dotnet run --project VeterinerKlinikRandevuSistemi
+```
+
+Varsayılan HTTP adresi `http://localhost:5084`. Uygulama, başlangıçta bekleyen migration'ları SQLite veritabanına uygular ve demo yönetici hesabını hazırlar. Yönetici hesabı `B241210081@sakarya.edu.tr`, şifresi `sau`.
 
 ### Roller
 - **Admin:** her şeyi yönetir, randevuları onaylar/reddeder.
@@ -25,8 +35,6 @@ ASP.NET Core MVC (.NET 10), C#, Entity Framework Core (Code First, Migration), L
 ---
 
 ## İş Bölümü
-
-Toplam 20 commit: her kişi **10 commit**, hepsi **10 farklı günde** (günde en fazla 1 commit sayılır).
 
 ### Fatih: kimlik, hayvan, admin, MCP
 
@@ -57,42 +65,6 @@ Toplam 20 commit: her kişi **10 commit**, hepsi **10 farklı günde** (günde e
 | 8 | Onay mekanizması | Bekliyor → Onaylı / Reddedildi, muayene notu ve tamamlanma | ✅ |
 | 9 | REST API | Hekim listesi, uygun hekimler, aşı geçmişi, DTO ve HTTP durum kodları | ✅ |
 | 10 | Rapor API'si | Hizmet türüne göre randevu sayısı ve ciro (LINQ), API örnek istek/cevap | ✅ |
-
-### Birlikte (her iki commit sayısına dahil)
-- Her CRUD'da **client ve server taraflı validation**.
-- Her sayfada **rol ve sahiplik yetkilendirmesi**.
-- Son hafta: README raporu (ekran görüntüleri, ER diyagramı, API ve MCP bölümleri).
-
-### Bağımlılıklar (sıra önemli)
-1. Fatih #1–#3 önce main'e girer (Identity ve `AppDbContext`).
-2. Efe Can #1–#2'si bununla paralel yapılabilir.
-3. `Randevu` modeli `Hayvan`'a bağlı, bu yüzden Fatih #2'den sonra eklenir.
-4. MCP (Fatih #9) en sona yakın, `RandevuService`'e (Efe Can #6) ihtiyaç duyar.
-
----
-
-## Çalışma Kuralları (çakışmayı önlemek için)
-
-1. **`master`'a doğrudan push yok.** Herkes `feature/<konu>` branch'inde çalışır, Pull Request açar, diğeri inceleyip birleştirir.
-2. Çalışmaya başlamadan önce: `git pull`.
-3. **Ortak dosyalar:** `AppDbContext.cs`, `Program.cs`, `_Layout.cshtml`. Buralara yalnızca küçük, ayrı satırlar eklenir.
-4. **Migration:** Aynı anda iki kişi migration oluşturmaz. Önce diğerine haber verilir, sonra çekilip eklenir.
-5. Commit mesajları kısa ve anlamlı olur (ör. `Hayvan CRUD eklendi`).
-6. **Bağlantı dizesi parolası ve API anahtarı commit'lenmez.** `user-secrets` veya `appsettings.Development.json` (git'e girmeyen) kullanılır.
-7. Teslim tarihinden sonra repoda değişiklik yapılmaz.
-
-## Yapılacaklar (genel kontrol listesi)
-- [x] Randevu oluşturma, listeleme, tarih ve saat değiştirme, silme, iptal, onay/ret ve muayene notu
-- [ ] Tüm formlarda istemci ve sunucu doğrulamasını gözden geçir.
-- [x] Admin paneli
-- [x] Kayıt / giriş
-- [x] Üye kendi hayvanlarının randevularını, veteriner kendisine atanmış randevuları, admin tüm randevuları görebilir.
-- [x] Admin: `B241210081@sakarya.edu.tr` / şifre `sau`
-- [x] REST API (LINQ, DTO, doğru HTTP kodları)
-- [x] MCP sunucusu, en az 3 araç (en az biri veri yazan)
-- [ ] README raporu (ER diyagramı, MCP ve REST API bölümleri, ekran görüntüleri ve öğrenci bilgileri yazıldı; rapor API'sinin uçları ve örnek cevabı bekliyor): tanıtım, ER diyagramı, ekran görüntüleri, API uçları ve örnek istek/cevap, MCP araçları ve istemci ekran görüntüsü
-- [x] **Güvenlik uyarısı (NU1902):** `Microsoft.AspNetCore.Identity.EntityFrameworkCore 10.0.15` için bildirilen açık ([GHSA-47j5-f64q-w7xc](https://github.com/advisories/GHSA-47j5-f64q-w7xc)) paketler 10.0.16'ya güncellenerek giderildi.
-- [ ] SABİS'e 3 satırlık `.txt` yüklemesi (numara, ad soyad, GitHub adresi), her öğrenci kendi dosyasını yükler
 
 ---
 
@@ -190,6 +162,8 @@ Onaylı randevunun bitiş saati geçince ilgili veteriner **Muayene notu ekle** 
 Üye, **Randevularım** sayfasından henüz başlamamış bekleyen veya onaylı randevusunun tarih ve saatini değiştirebilir. Seçilen saat, mevcut hekim ve kayıtlı hizmet süresiyle yeniden kontrol edilir. Tarih veya saat değişirse randevu yeniden onay bekler. Randevu numarası, hizmet ve kayıtlı ücret korunur.
 
 Üye, henüz başlamamış bekleyen veya iptal edilmiş kendi randevusunu kalıcı olarak silebilir. Onaylı bir randevuyu silmek için önce iptal etmek gerekir. Tamamlanan muayeneler ve muayene notları geçmişte kalır.
+
+Randevu kaydı bulunan hayvan silinemez. Böylece randevu geçmişi, muayene notları ve ciro raporuna giren kayıtlar korunur. Randevusu bulunmayan bir hayvan silindiğinde ona bağlı aşı kayıtları da silinir.
 
 ## Yetkilendirme Özeti
 
@@ -315,7 +289,7 @@ Aynı hekime `10:15` için ikinci çağrı (çakışma) hata döner:
 
 1. Üye olarak giriş yapın, **Asistan Erişimi** sayfasından anahtar oluşturun.
 2. `npx @modelcontextprotocol/inspector` komutunu çalıştırın.
-3. *Transport Type*: Streamable HTTP, *URL*: `http://localhost:5000/mcp` (kendi portunuz), başlık: `Authorization: Bearer vk_...`
+3. Taşıma türü olarak **Streamable HTTP** seçin. Varsayılan adres `http://localhost:5084/mcp`. Farklı bir port kullanıyorsanız uygulamanın **Asistan Erişimi** sayfasındaki adresi girin. `Authorization` başlığında `Bearer vk_...` biçiminde kendi anahtarınızı kullanın.
 4. *Tools* sekmesinden araçları listeleyip çalıştırın.
 
 ### MCP İstemci Ekran Görüntüleri (MCP Inspector)
@@ -367,7 +341,7 @@ Arayüz, kullanıcıya **PatiRota** adıyla gösterilir (Bootstrap 5 üzerine ö
 |---|---|
 | ![Hayvanlarım](docs/ekran-goruntuleri/04-hayvanlarim.png) | ![Aşı takvimi](docs/ekran-goruntuleri/06-asi-takvimi.png) |
 | Hayvanlarım | Aşı takvimi (gecikmiş / yaklaşan / planlı) |
-| ![Randevu al](docs/ekran-goruntuleri/07-randevu-al-uygun-saatler.png) | ![Randevularım](docs/ekran-goruntuleri/08-randevularim.png) |
+| ![Randevu al](docs/ekran-goruntuleri/07-randevu-al-uygun-saatler.png) | |
 | Randevu alma: uygun saatler hekim hekim | Randevularım |
 | ![Asistan erişimi](docs/ekran-goruntuleri/09-asistan-erisimi-anahtar.png) | |
 | MCP anahtarı, yalnızca bir kez gösterilir | |

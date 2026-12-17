@@ -159,5 +159,28 @@ post(ayse,f'/Randevu/Sil/{r4}')
 kontrol('iptal edilmiş randevu sahibi tarafından silinir', zaman(r4)==[])
 post(ayse,f'/Randevu/Sil/{r3}')
 kontrol('tamamlanmış muayene ve not korunur', durum(r3)==3)
+
+print('-- Hayvan silme ve randevu geçmişi')
+hayvan_sil=f'/Hayvan/Sil/{pA}'
+hayvan_detay=f'/Hayvan/Detay/{pA}'
+kontrol('randevulu hayvan için silme ekranı yerine hayvan detayı açılır',
+        ayse.req(hayvan_sil)[2]==hayvan_detay)
+kontrol('başka üyenin hayvanını silme isteği 404 döndürür', post(mehmet,hayvan_sil)[0]==404)
+kontrol('sahibin doğrudan silme isteğinde muayene geçmişi korunur',
+        post(ayse,hayvan_sil)[2]==hayvan_detay
+        and 'kuduz aşısı yenilenecek' in ayse.req(hayvan_detay)[1])
+with sqlite3.connect(DB) as veritabani:
+    veritabani.execute('PRAGMA foreign_keys=ON')
+    try:
+        veritabani.execute('DELETE FROM Hayvanlar WHERE Id=?', (pA,))
+    except sqlite3.IntegrityError:
+        kontrol('veritabanı randevulu hayvanın silinmesini engeller', True)
+    else:
+        veritabani.rollback()
+        kontrol('veritabanı randevulu hayvanın silinmesini engeller', False)
+ayse.post('/Hayvan/Ekle','/Hayvan/Ekle',Ad='Boncuk',Tur='Kedi',DogumTarihi=d(-800),Kilo='4')
+boncuk=q("select Id from Hayvanlar where Ad='Boncuk'")[0][0]
+post(ayse,f'/Hayvan/Sil/{boncuk}')
+kontrol('randevusu olmayan hayvan silinebilir', q(f'SELECT Id FROM Hayvanlar WHERE Id={boncuk}')==[])
 for t in TEMIZ: q(t)
 print('KALAN HATA:',fail)
