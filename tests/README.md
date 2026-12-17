@@ -1,16 +1,16 @@
 # Uçtan uca testler
 
-Çalışan uygulamaya HTTP ile istek atan Python betikleridir (yalnızca standart kütüphane, `pip install` gerekmez). Kayıt, giriş, yetki, form kurcalama ve MCP çağrılarını gerçek uygulama üzerinde dener. Test verisini `@test.com` uzantılı hesaplar ve `TestKlinik*` kliniklerle oluşturur, bitince siler.
+Çalışan uygulamaya HTTP ile istek atan Python betikleridir (yalnızca standart kütüphane, `pip install` gerekmez). Kayıt, giriş, yetki, form kurcalama ve MCP çağrılarını gerçek uygulama üzerinde dener. Test verisini `@test.com` uzantılı hesaplar ve `TestKlinik*` kliniklerle oluşturur, bitince siler. Testleri ayrı bir SQLite dosyasında ve hazır sunum verileri kapalıyken çalıştırın.
 
 ## Çalıştırma
 
 ```bash
 # 1) Uygulamayı 5199 portunda başlatın (ayrı terminalde)
 cd VeterinerKlinikRandevuSistemi
-dotnet run --urls http://localhost:5199
+dotnet run -- --urls http://localhost:5199 --DemoVeri:Etkin=false --ConnectionStrings:DefaultConnection "Data Source=patirota-test.db"
 
 # 2) Repo kökünden, SQLite dosyasının yolunu vererek her betiği çalıştırın
-python3 -I tests/randevu_sahiplik_test.py "$PWD/VeterinerKlinikRandevuSistemi/veteriner.db"
+python3 -I tests/randevu_sahiplik_test.py "$PWD/VeterinerKlinikRandevuSistemi/patirota-test.db"
 ```
 
 Her betik `GEÇTİ` / `KALDI` satırları yazar, sonda `KALAN HATA: 0` görünmelidir.

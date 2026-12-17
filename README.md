@@ -22,7 +22,29 @@ ASP.NET Core MVC (.NET 10), C#, Entity Framework Core (Code First, Migration), L
 dotnet run --project VeterinerKlinikRandevuSistemi
 ```
 
-Varsayılan HTTP adresi `http://localhost:5084`. Uygulama, başlangıçta bekleyen migration'ları SQLite veritabanına uygular ve demo yönetici hesabını hazırlar. Yönetici hesabı `B241210081@sakarya.edu.tr`, şifresi `sau`.
+Varsayılan HTTP adresi `http://localhost:5084`. Uygulama, açılışta bekleyen migration'ları SQLite veritabanına uygular.
+
+### Hazır sunum verileri
+
+Visual Studio'dan veya yukarıdaki komutla ilk kez çalıştırdığınızda boş veritabanına örnek klinik, hizmetler, hekim müsaitliği, iki hayvan ve aşı kayıtları eklenir. Tarihler ilk çalıştırma gününe göre hazırlanır. Bu örnekler Development ortamında bir kez oluşturulur. Daha önce kullanıcı veya klinik eklenmiş veritabanında mevcut veriler korunur.
+
+| Rol | E-posta | Demo şifresi |
+|---|---|---|
+| Admin | `B241210081@sakarya.edu.tr` | `sau` |
+| Üye | `uye@patirota.test` | `PatiDemo123!` |
+| Veteriner | `veteriner@patirota.test` | `PatiDemo123!` |
+
+1. Üye hesabıyla **Hayvanlarım** ve **Aşı Takvimi** ekranlarında Pamuk ve Boncuk'u inceleyin. **Randevularım** ekranında bekleyen randevuyu ve notu bulunan tamamlanmış muayeneyi açın.
+2. Veteriner hesabıyla **Randevu yönetimi** ekranındaki bekleyen randevuyu onaylayın veya reddedin. Bitiş saati geçmiş onaylı muayene, not eklemek için hazırdır.
+3. Admin hesabıyla **Yönetim Paneli** ekranındaki hizmet raporunu açın. İlk açılışta dört randevu ve tamamlanmış muayeneden gelen 350 TL ciro görünür.
+
+Mevcut verilerinizle çalışıyorsanız, örnekleri ayrı bir SQLite dosyasında açmak için depo kökünde şu komutu çalıştırın. Bu komut varsayılan `veteriner.db` dosyasına dokunmaz. Sunumu başka bir gün en baştan denemek için yeni bir demo dosya adı kullanabilirsiniz.
+
+```sh
+dotnet run --project VeterinerKlinikRandevuSistemi -- --ConnectionStrings:DefaultConnection "Data Source=patirota-demo.db"
+```
+
+Örnek kayıtlar olmadan başlatmak için uygulama argümanlarına `--DemoVeri:Etkin=false` ekleyin.
 
 ### Roller
 - **Admin:** her şeyi yönetir, randevuları onaylar/reddeder.

@@ -67,7 +67,9 @@ namespace VeterinerKlinikRandevuSistemi
             var app = builder.Build();
 
             // Migration'ları uygula, rolleri ve admin hesabını oluştur
-            await BaslangicVerisi.OlusturAsync(app.Services);
+            var demoVerisiEtkin = app.Environment.IsDevelopment()
+                && app.Configuration.GetValue("DemoVeri:Etkin", true);
+            await BaslangicVerisi.OlusturAsync(app.Services, demoVerisiEtkin);
 
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
