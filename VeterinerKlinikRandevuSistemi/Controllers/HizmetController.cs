@@ -79,13 +79,25 @@ public class HizmetController(AppDbContext db) : Controller
     {
         var hizmet = await db.Hizmetler.AsNoTracking().Include(h => h.Klinik)
             .FirstOrDefaultAsync(h => h.Id == id);
-        return hizmet == null ? NotFound() : View(hizmet);
+        if (hizmet == null) return NotFound();
+        return await db.Randevular.AnyAsync(r => r.HizmetId == id)
+            ? RandevuluHizmetiSilemez()
+            : View(hizmet);
     }
 
     [HttpPost, ActionName("Sil")]
     public async Task<IActionResult> SilOnay([FromRoute] int id)
     {
-        var silinen = await db.Hizmetler.Where(h => h.Id == id).ExecuteDeleteAsync();
-        return silinen == 0 ? NotFound() : RedirectToAction(nameof(Index));
+        var silinen = await db.Hizmetler
+            .Where(h => h.Id == id && !db.Randevular.Any(r => r.HizmetId == h.Id))
+            .ExecuteDeleteAsync();
+        if (silinen == 1) return RedirectToAction(nameof(Index));
+        return await db.Hizmetler.AnyAsync(h => h.Id == id) ? RandevuluHizmetiSilemez() : NotFound();
+    }
+
+    private IActionResult RandevuluHizmetiSilemez()
+    {
+        TempData["Hata"] = "Bu hizmete bağlı randevu kayıtları bulunduğu için hizmet silinemez.";
+        return RedirectToAction(nameof(Index));
     }
 }

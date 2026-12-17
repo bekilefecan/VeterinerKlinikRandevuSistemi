@@ -39,11 +39,23 @@ namespace VeterinerKlinikRandevuSistemi.Data
                 .HasForeignKey(a => a.HayvanId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            // Randevu ve muayene geçmişi olan bir hayvan silinemez.
+            // Randevu geçmişi, bağlı hayvan, hizmet veya veteriner silinerek kaybolmamalı.
             builder.Entity<Randevu>()
                 .HasOne(r => r.Hayvan)
                 .WithMany(h => h.Randevular)
                 .HasForeignKey(r => r.HayvanId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Entity<Randevu>()
+                .HasOne(r => r.Hizmet)
+                .WithMany()
+                .HasForeignKey(r => r.HizmetId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Entity<Randevu>()
+                .HasOne(r => r.Veteriner)
+                .WithMany()
+                .HasForeignKey(r => r.VeterinerId)
                 .OnDelete(DeleteBehavior.Restrict);
         }
     }

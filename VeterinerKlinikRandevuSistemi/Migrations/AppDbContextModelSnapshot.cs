@@ -595,13 +595,13 @@ namespace VeterinerKlinikRandevuSistemi.Migrations
                     b.HasOne("VeterinerKlinikRandevuSistemi.Models.Hizmet", "Hizmet")
                         .WithMany()
                         .HasForeignKey("HizmetId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("VeterinerKlinikRandevuSistemi.Models.Veteriner", "Veteriner")
                         .WithMany()
                         .HasForeignKey("VeterinerId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Hayvan");
