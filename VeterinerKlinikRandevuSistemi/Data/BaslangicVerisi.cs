@@ -12,7 +12,7 @@ namespace VeterinerKlinikRandevuSistemi.Data
         private const string AdminEmail = "B241210081@sakarya.edu.tr";
         private const string AdminSifre = "sau";
 
-        public static async Task OlusturAsync(IServiceProvider services)
+        public static async Task OlusturAsync(IServiceProvider services, bool demoVerisiEtkin)
         {
             using var scope = services.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -50,6 +50,9 @@ namespace VeterinerKlinikRandevuSistemi.Data
 
             if (!await userManager.IsInRoleAsync(admin, Roller.Admin))
                 await userManager.AddToRoleAsync(admin, Roller.Admin);
+
+            if (demoVerisiEtkin)
+                await DemoVerisi.OlusturAsync(db, userManager, admin.Id, services.GetRequiredService<TimeProvider>());
         }
     }
 }

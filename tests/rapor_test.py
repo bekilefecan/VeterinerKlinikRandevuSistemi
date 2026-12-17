@@ -119,7 +119,7 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as klasor:
         dosya = Path(klasor) / "rapor.db"
         ortam = dict(os.environ, ConnectionStrings__DefaultConnection=f"Data Source={dosya}",
-                     Logging__LogLevel__Default="Error")
+                     Logging__LogLevel__Default="Error", DemoVeri__Etkin="false")
         sunucu = subprocess.Popen(["dotnet", str(DLL), "--urls", adres], cwd=PROJE, env=ortam)
         try:
             for _ in range(120):
