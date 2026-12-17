@@ -72,19 +72,23 @@ Varsayılan HTTP adresi `http://localhost:5084`. Uygulama, başlangıçta bekley
 
 ## Veri Modeli (ER Diyagramı)
 
+Diyagram uygulama varlıklarını ve bunların ilişkilerini gösterir. Alan tipleri C# modeline göre yazılmıştır. ASP.NET Core Identity'nin kendi tabloları ayrıntılandırılmamıştır.
+
 ```mermaid
 erDiagram
     ApplicationUser ||--o{ Hayvan : "sahibi (SahipId)"
     ApplicationUser ||--o| Veteriner : "hekim profili (KullaniciId)"
     Hayvan ||--o{ AsiKaydi : "aşıları"
-    Hayvan ||--o{ Randevu : "randevuları"
+    Hayvan ||--o{ Randevu : "ON DELETE RESTRICT"
     Klinik ||--o{ Hizmet : "sunar"
     Klinik ||--o{ Veteriner : "çalışır"
     Veteriner ||--o{ Musaitlik : "haftalık mesai"
-    Veteriner }o--o{ Hizmet : "verebildiği (VeterinerHizmet)"
-    Veteriner }o--o{ Uzmanlik : "uzmanlıkları"
-    Veteriner ||--o{ Randevu : "randevuları"
-    Hizmet ||--o{ Randevu : "hizmeti"
+    Veteriner ||--o{ VeterinerHizmet : "hizmet atamaları"
+    Hizmet ||--o{ VeterinerHizmet : "atanan veterinerler"
+    Veteriner ||--o{ UzmanlikVeteriner : "uzmanlık atamaları"
+    Uzmanlik ||--o{ UzmanlikVeteriner : "atanan veterinerler"
+    Veteriner ||--o{ Randevu : "ON DELETE RESTRICT"
+    Hizmet ||--o{ Randevu : "ON DELETE RESTRICT"
 
     ApplicationUser {
         string Id PK
@@ -96,23 +100,24 @@ erDiagram
         int Id PK
         string Ad
         string Tur
-        string Irk
-        date DogumTarihi
+        string Irk "isteğe bağlı"
+        DateTime DogumTarihi
         double Kilo
+        string FotografYolu "isteğe bağlı"
         string SahipId FK
     }
     AsiKaydi {
         int Id PK
         string AsiAdi
-        date YapilmaTarihi
-        date SonrakiDozTarihi
+        DateTime YapilmaTarihi
+        DateTime SonrakiDozTarihi "isteğe bağlı"
         int HayvanId FK
     }
     Klinik {
         int Id PK
         string Ad
-        time AcilisSaati
-        time KapanisSaati
+        TimeOnly AcilisSaati
+        TimeOnly KapanisSaati
     }
     Hizmet {
         int Id PK
@@ -123,31 +128,39 @@ erDiagram
     }
     Veteriner {
         int Id PK
-        string KullaniciId FK
+        string KullaniciId FK, UK
         int KlinikId FK
     }
     Uzmanlik {
         int Id PK
         string Ad
     }
+    VeterinerHizmet {
+        int VeterinerId PK, FK
+        int HizmetId PK, FK
+    }
+    UzmanlikVeteriner {
+        int UzmanliklarId PK, FK
+        int VeterinerlerId PK, FK
+    }
     Musaitlik {
         int Id PK
         int VeterinerId FK
-        int Gun
-        time BaslangicSaati
-        time BitisSaati
+        DayOfWeek Gun
+        TimeOnly BaslangicSaati
+        TimeOnly BitisSaati
     }
     Randevu {
         int Id PK
         int HayvanId FK
         int VeterinerId FK
         int HizmetId FK
-        datetime Baslangic
-        datetime Bitis
+        DateTime Baslangic
+        DateTime Bitis
         int SureDakika
         decimal Ucret
-        int Durum
-        string MuayeneNotu
+        RandevuDurumu Durum
+        string MuayeneNotu "isteğe bağlı"
     }
 ```
 
@@ -163,7 +176,7 @@ Onaylı randevunun bitiş saati geçince ilgili veteriner **Muayene notu ekle** 
 
 Üye, henüz başlamamış bekleyen veya iptal edilmiş kendi randevusunu kalıcı olarak silebilir. Onaylı bir randevuyu silmek için önce iptal etmek gerekir. Tamamlanan muayeneler ve muayene notları geçmişte kalır.
 
-Randevu kaydı bulunan hayvan silinemez. Böylece randevu geçmişi, muayene notları ve ciro raporuna giren kayıtlar korunur. Randevusu bulunmayan bir hayvan silindiğinde ona bağlı aşı kayıtları da silinir.
+Randevuya bağlı hayvan, hizmet veya veteriner profili silinemez. Veritabanı bu üç dış anahtarda `ON DELETE RESTRICT` uygular. Böylece randevu ve muayene geçmişi ile ciro raporunda kullanılan kayıtlar korunur. Bağlı randevusu olmayan bir hayvan silindiğinde aşı kayıtları da silinir.
 
 ## Yetkilendirme Özeti
 

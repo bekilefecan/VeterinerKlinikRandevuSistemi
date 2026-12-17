@@ -144,8 +144,11 @@ public class VeterinerController(AppDbContext db, UserManager<ApplicationUser> u
     [HttpGet]
     public async Task<IActionResult> Sil(int id)
     {
-        var v = await db.Veterinerler.Include(v => v.Kullanici).FirstOrDefaultAsync(v => v.Id == id);
-        return v == null ? NotFound() : View(v);
+        var v = await db.Veterinerler.AsNoTracking().Include(v => v.Kullanici).FirstOrDefaultAsync(v => v.Id == id);
+        if (v == null) return NotFound();
+        return await db.Randevular.AnyAsync(r => r.VeterinerId == id)
+            ? RandevuluVeterineriSilemez()
+            : View(v);
     }
 
     [HttpPost, ActionName("Sil")]
@@ -154,6 +157,8 @@ public class VeterinerController(AppDbContext db, UserManager<ApplicationUser> u
         using var tx = await db.Database.BeginTransactionAsync();
         var v = await db.Veterinerler.Include(x => x.Kullanici).FirstOrDefaultAsync(x => x.Id == id);
         if (v == null) return NotFound();
+        if (await db.Randevular.AnyAsync(r => r.VeterinerId == id))
+            return RandevuluVeterineriSilemez();
         if (await users.IsInRoleAsync(v.Kullanici!, Roller.Veteriner))
         {
             var sonuc = await users.RemoveFromRoleAsync(v.Kullanici!, Roller.Veteriner);
@@ -166,6 +171,12 @@ public class VeterinerController(AppDbContext db, UserManager<ApplicationUser> u
         db.Veterinerler.Remove(v);
         await db.SaveChangesAsync();
         await tx.CommitAsync();
+        return RedirectToAction(nameof(Index));
+    }
+
+    private IActionResult RandevuluVeterineriSilemez()
+    {
+        TempData["Hata"] = "Bu veterinere bağlı randevu kayıtları bulunduğu için veteriner profili silinemez.";
         return RedirectToAction(nameof(Index));
     }
 }

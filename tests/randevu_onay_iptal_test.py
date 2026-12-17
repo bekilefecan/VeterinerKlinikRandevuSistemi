@@ -182,5 +182,26 @@ ayse.post('/Hayvan/Ekle','/Hayvan/Ekle',Ad='Boncuk',Tur='Kedi',DogumTarihi=d(-80
 boncuk=q("select Id from Hayvanlar where Ad='Boncuk'")[0][0]
 post(ayse,f'/Hayvan/Sil/{boncuk}')
 kontrol('randevusu olmayan hayvan silinebilir', q(f'SELECT Id FROM Hayvanlar WHERE Id={boncuk}')==[])
+
+print('-- Yönetici silme ve muayene geçmişi')
+gecmis=q(f"select Durum,MuayeneNotu,Ucret from Randevular where Id={r3}")
+for sayfa, tablo, kimlik in (('Hizmet','Hizmetler',hz), ('Veteriner','Veterinerler',vA)):
+    yol=f'/{sayfa}/Sil/{kimlik}'
+    liste=f'/{sayfa}'
+    kontrol(f'{sayfa} silme ekranı randevu varsa listeye dönüyor', adm.req(yol)[2]==liste)
+    kontrol(f'{sayfa} doğrudan silme isteği kaydı ve muayene geçmişini koruyor',
+            post(adm,yol)[2]==liste
+            and q(f"select Id from {tablo} where Id={kimlik}")==[(kimlik,)]
+            and q(f"select Durum,MuayeneNotu,Ucret from Randevular where Id={r3}")==gecmis)
+    with sqlite3.connect(DB) as veritabani:
+        veritabani.execute('PRAGMA foreign_keys=ON')
+        try:
+            veritabani.execute(f'DELETE FROM {tablo} WHERE Id=?', (kimlik,))
+        except sqlite3.IntegrityError:
+            kontrol(f'veritabanı randevuya bağlı {sayfa} kaydını koruyor', True)
+        else:
+            veritabani.rollback()
+            kontrol(f'veritabanı randevuya bağlı {sayfa} kaydını koruyor', False)
+kontrol('silinemeyen veterinerin rolü korunur', hA.req('/Randevu/Yonetim')[0]==200)
 for t in TEMIZ: q(t)
 print('KALAN HATA:',fail)
